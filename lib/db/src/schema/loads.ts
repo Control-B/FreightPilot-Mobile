@@ -25,6 +25,8 @@ export const loadsTable = pgTable("loads", {
   score: integer("score"),
   driverId: integer("driver_id"),
   notes: text("notes"),
+  driverConfirmStatus: text("driver_confirm_status"),
+  driverRespondedAt: timestamp("driver_responded_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
 });

@@ -4,6 +4,7 @@ import {
   db,
   notificationsTable,
   notificationSettingsTable,
+  loadsTable,
 } from "@workspace/db";
 import { requireAuth } from "./auth";
 import { getWorkspaceId } from "./workspaces";
@@ -113,6 +114,45 @@ router.patch("/notifications/settings", requireAuth, async (req: any, res) => {
   }
 });
 
+router.post("/notifications/settings", requireAuth, async (req: any, res) => {
+  try {
+    const workspaceId = await getWorkspaceId(req.userId);
+    if (!workspaceId)
+      return res.status(400).json({ error: "No workspace found" });
+
+    const { enabledChannels, enabledEvents, templates } = req.body;
+    const update: Record<string, unknown> = {};
+    if (enabledChannels !== undefined) update.enabledChannels = enabledChannels;
+    if (enabledEvents !== undefined) update.enabledEvents = enabledEvents;
+    if (templates !== undefined) update.templates = templates;
+
+    const [existing] = await db
+      .select()
+      .from(notificationSettingsTable)
+      .where(eq(notificationSettingsTable.workspaceId, workspaceId))
+      .limit(1);
+
+    let settings;
+    if (existing) {
+      [settings] = await db
+        .update(notificationSettingsTable)
+        .set(update)
+        .where(eq(notificationSettingsTable.workspaceId, workspaceId))
+        .returning();
+    } else {
+      [settings] = await db
+        .insert(notificationSettingsTable)
+        .values({ workspaceId, ...update })
+        .returning();
+    }
+
+    return res.json(settings);
+  } catch (err) {
+    req.log.error({ err }, "CreateNotificationSettings error");
+    return res.status(500).json({ error: "Internal server error" });
+  }
+});
+
 router.post(
   "/notifications/resend/:id",
   requireAuth,
@@ -180,14 +220,24 @@ router.post("/notify/confirm/:token", async (req: any, res) => {
       });
     }
 
+    const now = new Date();
+
     await db
       .update(notificationsTable)
       .set({
         status: response as string,
-        respondedAt: new Date(),
+        respondedAt: now,
         response: response as string,
       })
       .where(eq(notificationsTable.id, notification.id));
+
+    await db
+      .update(loadsTable)
+      .set({
+        driverConfirmStatus: response as string,
+        driverRespondedAt: now,
+      })
+      .where(eq(loadsTable.id, notification.loadId));
 
     return res.json({
       message: "Response recorded",
