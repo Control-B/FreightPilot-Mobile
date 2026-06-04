@@ -1182,3 +1182,121 @@ export const GetDashboardActivityResponseItem = zod.object({
 export const GetDashboardActivityResponse = zod.array(GetDashboardActivityResponseItem)
 
 
+/**
+ * @summary Get executive / CEO dashboard data
+ */
+export const GetDashboardExecutiveResponse = zod.object({
+  "totalRevenue": zod.number(),
+  "netProfit": zod.number(),
+  "profitPerTruck": zod.number(),
+  "costPerMile": zod.number(),
+  "utilizationPct": zod.number(),
+  "revenueGrowthPct": zod.number(),
+  "businessHealthScore": zod.number(),
+  "topLanes": zod.array(zod.object({
+  "lane": zod.string(),
+  "loadCount": zod.number(),
+  "totalRevenue": zod.number(),
+  "avgRpm": zod.number()
+})),
+  "topDrivers": zod.array(zod.object({
+  "driverId": zod.number(),
+  "driverName": zod.string(),
+  "grossRevenue": zod.number(),
+  "loadCount": zod.number(),
+  "avgRpm": zod.number(),
+  "utilizationPct": zod.number()
+})),
+  "topBrokers": zod.array(zod.object({
+  "brokerName": zod.string(),
+  "loadCount": zod.number(),
+  "totalRevenue": zod.number(),
+  "avgRate": zod.number(),
+  "trustScore": zod.number()
+})),
+  "advisoryBullets": zod.array(zod.string())
+})
+
+
+/**
+ * @summary Get AI-generated business recommendations
+ */
+export const GetRecommendationsResponseItem = zod.object({
+  "id": zod.string(),
+  "type": zod.enum(['load', 'broker', 'lane', 'driver', 'fleet']),
+  "priority": zod.enum(['high', 'medium', 'low']),
+  "title": zod.string(),
+  "description": zod.string(),
+  "reasoning": zod.string(),
+  "estimatedImpact": zod.string(),
+  "confidenceScore": zod.number(),
+  "loadId": zod.number().nullish(),
+  "driverId": zod.number().nullish()
+})
+export const GetRecommendationsResponse = zod.array(GetRecommendationsResponseItem)
+
+
+/**
+ * @summary Generate AI weekly profit plan for a driver
+ */
+export const GenerateProfitPlanBody = zod.object({
+  "driverId": zod.number(),
+  "weekStartDate": zod.string()
+})
+
+export const GenerateProfitPlanResponse = zod.object({
+  "driverId": zod.number(),
+  "driverName": zod.string(),
+  "homeBase": zod.string().nullish(),
+  "weekStartDate": zod.string(),
+  "plans": zod.array(zod.object({
+  "label": zod.string(),
+  "strategy": zod.enum(['best', 'second', 'risk_adjusted']),
+  "days": zod.array(zod.object({
+  "day": zod.string(),
+  "origin": zod.string().nullish(),
+  "destination": zod.string().nullish(),
+  "loadId": zod.number().nullish(),
+  "loadRef": zod.string().nullish(),
+  "grossRevenue": zod.number(),
+  "fuelEstimate": zod.number(),
+  "tollEstimate": zod.number(),
+  "deadheadCost": zod.number(),
+  "netProfit": zod.number()
+})),
+  "totalGrossRevenue": zod.number(),
+  "totalFuelEstimate": zod.number(),
+  "totalTolls": zod.number(),
+  "totalDeadheadCost": zod.number(),
+  "totalDispatchFee": zod.number(),
+  "totalNetProfit": zod.number(),
+  "homeTimeImpact": zod.enum(['excellent', 'good', 'neutral', 'poor']),
+  "loadCount": zod.number()
+}))
+})
+
+
+/**
+ * @summary Generate AI negotiation strategy for a load
+ */
+export const NegotiateLoadParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const NegotiateLoadResponse = zod.object({
+  "loadId": zod.number(),
+  "lane": zod.string(),
+  "miles": zod.number().nullish(),
+  "currentOffer": zod.number(),
+  "currentRpm": zod.number().optional(),
+  "suggestedOffer": zod.number(),
+  "suggestedCounterOffer": zod.number(),
+  "suggestedCounterRpm": zod.number().optional(),
+  "walkAwayThreshold": zod.number(),
+  "reasoning": zod.string(),
+  "callScript": zod.string(),
+  "emailDraft": zod.string(),
+  "smsDraft": zod.string()
+})
+
+

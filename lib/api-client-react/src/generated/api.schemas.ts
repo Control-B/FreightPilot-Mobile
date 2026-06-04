@@ -784,6 +784,160 @@ export interface ActivityItem {
   createdAt: string;
 }
 
+export type RecommendationType = typeof RecommendationType[keyof typeof RecommendationType];
+
+
+export const RecommendationType = {
+  load: 'load',
+  broker: 'broker',
+  lane: 'lane',
+  driver: 'driver',
+  fleet: 'fleet',
+} as const;
+
+export type RecommendationPriority = typeof RecommendationPriority[keyof typeof RecommendationPriority];
+
+
+export const RecommendationPriority = {
+  high: 'high',
+  medium: 'medium',
+  low: 'low',
+} as const;
+
+export interface Recommendation {
+  id: string;
+  type: RecommendationType;
+  priority: RecommendationPriority;
+  title: string;
+  description: string;
+  reasoning: string;
+  estimatedImpact: string;
+  confidenceScore: number;
+  /** @nullable */
+  loadId?: number | null;
+  /** @nullable */
+  driverId?: number | null;
+}
+
+export interface ProfitPlanInput {
+  driverId: number;
+  weekStartDate: string;
+}
+
+export interface ProfitPlanDay {
+  day: string;
+  /** @nullable */
+  origin?: string | null;
+  /** @nullable */
+  destination?: string | null;
+  /** @nullable */
+  loadId?: number | null;
+  /** @nullable */
+  loadRef?: string | null;
+  grossRevenue: number;
+  fuelEstimate: number;
+  tollEstimate: number;
+  deadheadCost: number;
+  netProfit: number;
+}
+
+export type ProfitPlanStrategy = typeof ProfitPlanStrategy[keyof typeof ProfitPlanStrategy];
+
+
+export const ProfitPlanStrategy = {
+  best: 'best',
+  second: 'second',
+  risk_adjusted: 'risk_adjusted',
+} as const;
+
+export type ProfitPlanHomeTimeImpact = typeof ProfitPlanHomeTimeImpact[keyof typeof ProfitPlanHomeTimeImpact];
+
+
+export const ProfitPlanHomeTimeImpact = {
+  excellent: 'excellent',
+  good: 'good',
+  neutral: 'neutral',
+  poor: 'poor',
+} as const;
+
+export interface ProfitPlan {
+  label: string;
+  strategy: ProfitPlanStrategy;
+  days: ProfitPlanDay[];
+  totalGrossRevenue: number;
+  totalFuelEstimate: number;
+  totalTolls: number;
+  totalDeadheadCost: number;
+  totalDispatchFee: number;
+  totalNetProfit: number;
+  homeTimeImpact: ProfitPlanHomeTimeImpact;
+  loadCount: number;
+}
+
+export interface ProfitPlanResult {
+  driverId: number;
+  driverName: string;
+  /** @nullable */
+  homeBase?: string | null;
+  weekStartDate: string;
+  plans: ProfitPlan[];
+}
+
+export interface NegotiationResult {
+  loadId: number;
+  lane: string;
+  /** @nullable */
+  miles?: number | null;
+  currentOffer: number;
+  currentRpm?: number;
+  suggestedOffer: number;
+  suggestedCounterOffer: number;
+  suggestedCounterRpm?: number;
+  walkAwayThreshold: number;
+  reasoning: string;
+  callScript: string;
+  emailDraft: string;
+  smsDraft: string;
+}
+
+export interface TopLane {
+  lane: string;
+  loadCount: number;
+  totalRevenue: number;
+  avgRpm: number;
+}
+
+export interface TopDriver {
+  driverId: number;
+  driverName: string;
+  grossRevenue: number;
+  loadCount: number;
+  avgRpm: number;
+  utilizationPct: number;
+}
+
+export interface TopBroker {
+  brokerName: string;
+  loadCount: number;
+  totalRevenue: number;
+  avgRate: number;
+  trustScore: number;
+}
+
+export interface ExecutiveDashboard {
+  totalRevenue: number;
+  netProfit: number;
+  profitPerTruck: number;
+  costPerMile: number;
+  utilizationPct: number;
+  revenueGrowthPct: number;
+  businessHealthScore: number;
+  topLanes: TopLane[];
+  topDrivers: TopDriver[];
+  topBrokers: TopBroker[];
+  advisoryBullets: string[];
+}
+
 export type ListLoadsParams = {
 status?: string;
 /**

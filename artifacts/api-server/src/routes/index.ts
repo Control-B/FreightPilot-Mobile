@@ -12,6 +12,9 @@ import aiRouter from "./ai";
 import revenueRouter from "./revenue";
 import complianceRouter from "./compliance";
 import dashboardRouter from "./dashboard";
+import recommendationsRouter from "./recommendations";
+import profitPlannerRouter from "./profit-planner";
+import negotiationsRouter from "./negotiations";
 
 const router: IRouter = Router();
 
@@ -28,5 +31,8 @@ router.use(aiRouter);
 router.use(revenueRouter);
 router.use(complianceRouter);
 router.use(dashboardRouter);
+router.use(recommendationsRouter);
+router.use(profitPlannerRouter);
+router.use(negotiationsRouter);
 
 export default router;

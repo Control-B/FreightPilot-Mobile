@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { LayoutDashboard, Users, Package, Map, RefreshCw, FileText, ShieldCheck, Bot, DollarSign, Settings, LogOut, Menu } from "lucide-react";
+import { LayoutDashboard, Users, Package, Map, RefreshCw, FileText, ShieldCheck, Bot, DollarSign, Settings, LogOut, Menu, Sparkles, BarChart3, CalendarDays } from "lucide-react";
 import { useAuth } from "@/contexts/auth-context";
 import { Button } from "@/components/ui/button";
 import { useLogout } from "@workspace/api-client-react";
@@ -17,6 +17,9 @@ const NAV_ITEMS = [
   { href: "/compliance", label: "Compliance", icon: ShieldCheck },
   { href: "/ai", label: "AI Assistant", icon: Bot },
   { href: "/revenue", label: "Revenue", icon: DollarSign },
+  { href: "/recommendations", label: "AI Insights", icon: Sparkles },
+  { href: "/executive", label: "Executive", icon: BarChart3 },
+  { href: "/planner", label: "Profit Planner", icon: CalendarDays },
   { href: "/settings", label: "Settings", icon: Settings },
 ];
 

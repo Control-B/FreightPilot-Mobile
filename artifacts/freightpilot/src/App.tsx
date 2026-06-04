@@ -19,6 +19,9 @@ import Compliance from "@/pages/compliance";
 import AiAssistant from "@/pages/ai-assistant";
 import Revenue from "@/pages/revenue";
 import Settings from "@/pages/settings";
+import Recommendations from "@/pages/recommendations";
+import ExecutiveDashboard from "@/pages/executive-dashboard";
+import ProfitPlanner from "@/pages/profit-planner";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -71,6 +74,9 @@ function Router() {
       <Route path="/ai" component={() => <ProtectedRoute component={AiAssistant} />} />
       <Route path="/revenue" component={() => <ProtectedRoute component={Revenue} />} />
       <Route path="/settings" component={() => <ProtectedRoute component={Settings} />} />
+      <Route path="/recommendations" component={() => <ProtectedRoute component={Recommendations} />} />
+      <Route path="/executive" component={() => <ProtectedRoute component={ExecutiveDashboard} />} />
+      <Route path="/planner" component={() => <ProtectedRoute component={ProfitPlanner} />} />
 
       <Route component={() => {
         const { user } = useAuth();

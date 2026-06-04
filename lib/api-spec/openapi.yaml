@@ -34,6 +34,12 @@ tags:
     description: Compliance tracking
   - name: dashboard
     description: Dashboard summary
+  - name: recommendations
+    description: AI recommendation engine
+  - name: profit-planner
+    description: Weekly profit planner
+  - name: intelligence
+    description: AI negotiation and intelligence
 
 paths:
   /healthz:
@@ -967,6 +973,75 @@ paths:
                 items:
                   $ref: "#/components/schemas/ActivityItem"
 
+  /dashboard/executive:
+    get:
+      operationId: getDashboardExecutive
+      tags: [dashboard]
+      summary: Get executive / CEO dashboard data
+      responses:
+        "200":
+          description: Executive dashboard
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExecutiveDashboard"
+
+  # AI Recommendations
+  /recommendations:
+    get:
+      operationId: getRecommendations
+      tags: [recommendations]
+      summary: Get AI-generated business recommendations
+      responses:
+        "200":
+          description: List of recommendations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Recommendation"
+
+  # Profit Planner
+  /profit-planner/generate:
+    post:
+      operationId: generateProfitPlan
+      tags: [profit-planner]
+      summary: Generate AI weekly profit plan for a driver
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProfitPlanInput"
+      responses:
+        "200":
+          description: Generated weekly profit plan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProfitPlanResult"
+
+  # AI Negotiation
+  /loads/{id}/negotiate:
+    post:
+      operationId: negotiateLoad
+      tags: [intelligence]
+      summary: Generate AI negotiation strategy for a load
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Negotiation strategy and scripts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NegotiationResult"
+
 components:
   schemas:
     HealthStatus:
@@ -1867,3 +1942,227 @@ components:
           type: ["integer", "null"]
         createdAt:
           type: string
+
+    # AI Recommendation schemas
+    Recommendation:
+      type: object
+      required: [id, type, priority, title, description, reasoning, estimatedImpact, confidenceScore]
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          enum: [load, broker, lane, driver, fleet]
+        priority:
+          type: string
+          enum: [high, medium, low]
+        title:
+          type: string
+        description:
+          type: string
+        reasoning:
+          type: string
+        estimatedImpact:
+          type: string
+        confidenceScore:
+          type: integer
+        loadId:
+          type: ["integer", "null"]
+        driverId:
+          type: ["integer", "null"]
+
+    # Profit Planner schemas
+    ProfitPlanInput:
+      type: object
+      required: [driverId, weekStartDate]
+      properties:
+        driverId:
+          type: integer
+        weekStartDate:
+          type: string
+
+    ProfitPlanDay:
+      type: object
+      required: [day, grossRevenue, fuelEstimate, tollEstimate, deadheadCost, netProfit]
+      properties:
+        day:
+          type: string
+        origin:
+          type: ["string", "null"]
+        destination:
+          type: ["string", "null"]
+        loadId:
+          type: ["integer", "null"]
+        loadRef:
+          type: ["string", "null"]
+        grossRevenue:
+          type: number
+        fuelEstimate:
+          type: number
+        tollEstimate:
+          type: number
+        deadheadCost:
+          type: number
+        netProfit:
+          type: number
+
+    ProfitPlan:
+      type: object
+      required: [label, strategy, days, totalGrossRevenue, totalFuelEstimate, totalTolls, totalDeadheadCost, totalDispatchFee, totalNetProfit, homeTimeImpact, loadCount]
+      properties:
+        label:
+          type: string
+        strategy:
+          type: string
+          enum: [best, second, risk_adjusted]
+        days:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProfitPlanDay"
+        totalGrossRevenue:
+          type: number
+        totalFuelEstimate:
+          type: number
+        totalTolls:
+          type: number
+        totalDeadheadCost:
+          type: number
+        totalDispatchFee:
+          type: number
+        totalNetProfit:
+          type: number
+        homeTimeImpact:
+          type: string
+          enum: [excellent, good, neutral, poor]
+        loadCount:
+          type: integer
+
+    ProfitPlanResult:
+      type: object
+      required: [driverId, driverName, weekStartDate, plans]
+      properties:
+        driverId:
+          type: integer
+        driverName:
+          type: string
+        homeBase:
+          type: ["string", "null"]
+        weekStartDate:
+          type: string
+        plans:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProfitPlan"
+
+    # Negotiation schemas
+    NegotiationResult:
+      type: object
+      required: [loadId, lane, currentOffer, suggestedOffer, suggestedCounterOffer, walkAwayThreshold, reasoning, callScript, emailDraft, smsDraft]
+      properties:
+        loadId:
+          type: integer
+        lane:
+          type: string
+        miles:
+          type: ["integer", "null"]
+        currentOffer:
+          type: number
+        currentRpm:
+          type: number
+        suggestedOffer:
+          type: number
+        suggestedCounterOffer:
+          type: number
+        suggestedCounterRpm:
+          type: number
+        walkAwayThreshold:
+          type: number
+        reasoning:
+          type: string
+        callScript:
+          type: string
+        emailDraft:
+          type: string
+        smsDraft:
+          type: string
+
+    # Executive Dashboard schemas
+    TopLane:
+      type: object
+      required: [lane, loadCount, totalRevenue, avgRpm]
+      properties:
+        lane:
+          type: string
+        loadCount:
+          type: integer
+        totalRevenue:
+          type: number
+        avgRpm:
+          type: number
+
+    TopDriver:
+      type: object
+      required: [driverId, driverName, grossRevenue, loadCount, avgRpm, utilizationPct]
+      properties:
+        driverId:
+          type: integer
+        driverName:
+          type: string
+        grossRevenue:
+          type: number
+        loadCount:
+          type: integer
+        avgRpm:
+          type: number
+        utilizationPct:
+          type: integer
+
+    TopBroker:
+      type: object
+      required: [brokerName, loadCount, totalRevenue, avgRate, trustScore]
+      properties:
+        brokerName:
+          type: string
+        loadCount:
+          type: integer
+        totalRevenue:
+          type: number
+        avgRate:
+          type: number
+        trustScore:
+          type: integer
+
+    ExecutiveDashboard:
+      type: object
+      required: [totalRevenue, netProfit, profitPerTruck, costPerMile, utilizationPct, revenueGrowthPct, businessHealthScore, topLanes, topDrivers, topBrokers, advisoryBullets]
+      properties:
+        totalRevenue:
+          type: number
+        netProfit:
+          type: number
+        profitPerTruck:
+          type: number
+        costPerMile:
+          type: number
+        utilizationPct:
+          type: integer
+        revenueGrowthPct:
+          type: integer
+        businessHealthScore:
+          type: integer
+        topLanes:
+          type: array
+          items:
+            $ref: "#/components/schemas/TopLane"
+        topDrivers:
+          type: array
+          items:
+            $ref: "#/components/schemas/TopDriver"
+        topBrokers:
+          type: array
+          items:
+            $ref: "#/components/schemas/TopBroker"
+        advisoryBullets:
+          type: array
+          items:
+            type: string

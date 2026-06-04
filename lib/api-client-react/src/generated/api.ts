@@ -42,6 +42,7 @@ import type {
   DriverInput,
   DriverRevenue,
   DriverUpdate,
+  ExecutiveDashboard,
   GetLoadChainParams,
   HealthStatus,
   InviteInput,
@@ -60,6 +61,10 @@ import type {
   LoadUpdate,
   LoginInput,
   MessageResponse,
+  NegotiationResult,
+  ProfitPlanInput,
+  ProfitPlanResult,
+  Recommendation,
   RegisterInput,
   ReloadSuggestion,
   RevenueRecord,
@@ -3714,4 +3719,299 @@ export function useGetDashboardActivity<TData = Awaited<ReturnType<typeof getDas
 
 
 
+
+export const getGetDashboardExecutiveUrl = () => {
+
+
+
+
+  return `/api/dashboard/executive`
+}
+
+/**
+ * @summary Get executive / CEO dashboard data
+ */
+export const getDashboardExecutive = async ( options?: RequestInit): Promise<ExecutiveDashboard> => {
+
+  return customFetch<ExecutiveDashboard>(getGetDashboardExecutiveUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetDashboardExecutiveQueryKey = () => {
+    return [
+    `/api/dashboard/executive`
+    ] as const;
+    }
+
+
+export const getGetDashboardExecutiveQueryOptions = <TData = Awaited<ReturnType<typeof getDashboardExecutive>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getDashboardExecutive>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetDashboardExecutiveQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getDashboardExecutive>>> = ({ signal }) => getDashboardExecutive({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getDashboardExecutive>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetDashboardExecutiveQueryResult = NonNullable<Awaited<ReturnType<typeof getDashboardExecutive>>>
+export type GetDashboardExecutiveQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get executive / CEO dashboard data
+ */
+
+export function useGetDashboardExecutive<TData = Awaited<ReturnType<typeof getDashboardExecutive>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getDashboardExecutive>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetDashboardExecutiveQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getGetRecommendationsUrl = () => {
+
+
+
+
+  return `/api/recommendations`
+}
+
+/**
+ * @summary Get AI-generated business recommendations
+ */
+export const getRecommendations = async ( options?: RequestInit): Promise<Recommendation[]> => {
+
+  return customFetch<Recommendation[]>(getGetRecommendationsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetRecommendationsQueryKey = () => {
+    return [
+    `/api/recommendations`
+    ] as const;
+    }
+
+
+export const getGetRecommendationsQueryOptions = <TData = Awaited<ReturnType<typeof getRecommendations>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getRecommendations>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetRecommendationsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getRecommendations>>> = ({ signal }) => getRecommendations({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getRecommendations>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetRecommendationsQueryResult = NonNullable<Awaited<ReturnType<typeof getRecommendations>>>
+export type GetRecommendationsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get AI-generated business recommendations
+ */
+
+export function useGetRecommendations<TData = Awaited<ReturnType<typeof getRecommendations>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getRecommendations>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetRecommendationsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getGenerateProfitPlanUrl = () => {
+
+
+
+
+  return `/api/profit-planner/generate`
+}
+
+/**
+ * @summary Generate AI weekly profit plan for a driver
+ */
+export const generateProfitPlan = async (profitPlanInput: ProfitPlanInput, options?: RequestInit): Promise<ProfitPlanResult> => {
+
+  return customFetch<ProfitPlanResult>(getGenerateProfitPlanUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      profitPlanInput,)
+  }
+);}
+
+
+
+
+export const getGenerateProfitPlanMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateProfitPlan>>, TError,{data: BodyType<ProfitPlanInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof generateProfitPlan>>, TError,{data: BodyType<ProfitPlanInput>}, TContext> => {
+
+const mutationKey = ['generateProfitPlan'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof generateProfitPlan>>, {data: BodyType<ProfitPlanInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  generateProfitPlan(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type GenerateProfitPlanMutationResult = NonNullable<Awaited<ReturnType<typeof generateProfitPlan>>>
+    export type GenerateProfitPlanMutationBody = BodyType<ProfitPlanInput>
+    export type GenerateProfitPlanMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Generate AI weekly profit plan for a driver
+ */
+export const useGenerateProfitPlan = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateProfitPlan>>, TError,{data: BodyType<ProfitPlanInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof generateProfitPlan>>,
+        TError,
+        {data: BodyType<ProfitPlanInput>},
+        TContext
+      > => {
+      return useMutation(getGenerateProfitPlanMutationOptions(options));
+    }
+
+export const getNegotiateLoadUrl = (id: number,) => {
+
+
+
+
+  return `/api/loads/${id}/negotiate`
+}
+
+/**
+ * @summary Generate AI negotiation strategy for a load
+ */
+export const negotiateLoad = async (id: number, options?: RequestInit): Promise<NegotiationResult> => {
+
+  return customFetch<NegotiationResult>(getNegotiateLoadUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+export const getNegotiateLoadMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof negotiateLoad>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof negotiateLoad>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['negotiateLoad'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof negotiateLoad>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  negotiateLoad(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type NegotiateLoadMutationResult = NonNullable<Awaited<ReturnType<typeof negotiateLoad>>>
+
+    export type NegotiateLoadMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Generate AI negotiation strategy for a load
+ */
+export const useNegotiateLoad = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof negotiateLoad>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof negotiateLoad>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getNegotiateLoadMutationOptions(options));
+    }
 
