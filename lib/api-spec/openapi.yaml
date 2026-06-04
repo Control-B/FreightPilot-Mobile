@@ -42,6 +42,8 @@ tags:
     description: AI negotiation and intelligence
   - name: load-board
     description: Load board ingestion and auto-match engine
+  - name: outreach
+    description: Broker outreach automation — rules, AI-drafted queue, send/dismiss
 
 paths:
   /healthz:
@@ -1139,6 +1141,179 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/MessageResponse"
+
+  # Outreach Automation
+  /outreach/rules:
+    get:
+      operationId: listOutreachRules
+      tags: [outreach]
+      summary: List outreach rules for the workspace
+      responses:
+        "200":
+          description: List of rules
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OutreachRule"
+    post:
+      operationId: createOutreachRule
+      tags: [outreach]
+      summary: Create an outreach rule
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OutreachRuleInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OutreachRule"
+
+  /outreach/rules/{id}:
+    patch:
+      operationId: updateOutreachRule
+      tags: [outreach]
+      summary: Update an outreach rule
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OutreachRuleUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OutreachRule"
+    delete:
+      operationId: deleteOutreachRule
+      tags: [outreach]
+      summary: Delete an outreach rule
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /outreach/queue:
+    get:
+      operationId: getOutreachQueue
+      tags: [outreach]
+      summary: Get outreach queue (draft and sent attempts)
+      responses:
+        "200":
+          description: Queue with stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OutreachQueueResponse"
+
+  /outreach/history:
+    get:
+      operationId: listOutreachHistory
+      tags: [outreach]
+      summary: List all outreach attempts
+      parameters:
+        - name: loadId
+          in: query
+          schema:
+            type: ["integer", "null"]
+        - name: loadBoardResultId
+          in: query
+          schema:
+            type: ["integer", "null"]
+        - name: status
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of attempts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OutreachAttempt"
+
+  /outreach/attempts/{id}/send:
+    post:
+      operationId: sendOutreachAttempt
+      tags: [outreach]
+      summary: Mark a draft attempt as sent
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OutreachAttempt"
+
+  /outreach/attempts/{id}/dismiss:
+    post:
+      operationId: dismissOutreachAttempt
+      tags: [outreach]
+      summary: Dismiss an outreach attempt
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Dismissed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /outreach/attempts/{id}/simulate-reply:
+    post:
+      operationId: simulateOutreachReply
+      tags: [outreach]
+      summary: Simulate a broker reply (demo)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Updated attempt with simulated reply
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OutreachAttempt"
 
   # AI Negotiation
   /loads/{id}/negotiate:
@@ -2462,3 +2637,145 @@ components:
           type: string
         load:
           $ref: "#/components/schemas/Load"
+
+    OutreachRule:
+      type: object
+      required: [id, workspaceId, name, minScore, minRpm, equipmentTypes, autoSend, active, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        workspaceId:
+          type: integer
+        name:
+          type: string
+        minScore:
+          type: integer
+        minRpm:
+          type: number
+        equipmentTypes:
+          type: array
+          items:
+            type: string
+        autoSend:
+          type: boolean
+        active:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    OutreachRuleInput:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+        minScore:
+          type: integer
+          default: 75
+        minRpm:
+          type: number
+          default: 2.0
+        equipmentTypes:
+          type: array
+          items:
+            type: string
+        autoSend:
+          type: boolean
+          default: false
+
+    OutreachRuleUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        minScore:
+          type: integer
+        minRpm:
+          type: number
+        equipmentTypes:
+          type: array
+          items:
+            type: string
+        autoSend:
+          type: boolean
+        active:
+          type: boolean
+
+    OutreachAttempt:
+      type: object
+      required: [id, workspaceId, lane, rate, counterRate, draftContent, status, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        workspaceId:
+          type: integer
+        ruleId:
+          type: ["integer", "null"]
+        loadBoardResultId:
+          type: ["integer", "null"]
+        loadId:
+          type: ["integer", "null"]
+        lane:
+          type: string
+        brokerName:
+          type: ["string", "null"]
+        rate:
+          type: number
+        counterRate:
+          type: number
+        counterRpm:
+          type: ["number", "null"]
+        equipmentType:
+          type: ["string", "null"]
+        matchScore:
+          type: ["integer", "null"]
+        draftSubject:
+          type: ["string", "null"]
+        draftContent:
+          type: string
+        status:
+          type: string
+        simulatedReply:
+          type: ["string", "null"]
+        sentAt:
+          type: ["string", "null"]
+          format: date-time
+        repliedAt:
+          type: ["string", "null"]
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    OutreachStats:
+      type: object
+      required: [drafts, sent, replied, booked, total]
+      properties:
+        drafts:
+          type: integer
+        sent:
+          type: integer
+        replied:
+          type: integer
+        booked:
+          type: integer
+        total:
+          type: integer
+
+    OutreachQueueResponse:
+      type: object
+      required: [items, stats]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/OutreachAttempt"
+        stats:
+          $ref: "#/components/schemas/OutreachStats"

@@ -10,3 +10,5 @@ export * from "./compliance";
 export * from "./activity";
 export * from "./load_board_configs";
 export * from "./load_board_results";
+export * from "./outreach_rules";
+export * from "./outreach_attempts";

@@ -1462,6 +1462,226 @@ export const DismissLoadBoardResultResponse = zod.object({
 
 
 /**
+ * @summary List outreach rules for the workspace
+ */
+export const ListOutreachRulesResponseItem = zod.object({
+  "id": zod.number(),
+  "workspaceId": zod.number(),
+  "name": zod.string(),
+  "minScore": zod.number(),
+  "minRpm": zod.number(),
+  "equipmentTypes": zod.array(zod.string()),
+  "autoSend": zod.boolean(),
+  "active": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+export const ListOutreachRulesResponse = zod.array(ListOutreachRulesResponseItem)
+
+
+/**
+ * @summary Create an outreach rule
+ */
+export const createOutreachRuleBodyMinScoreDefault = 75;
+export const createOutreachRuleBodyMinRpmDefault = 2;
+export const createOutreachRuleBodyAutoSendDefault = false;
+
+export const CreateOutreachRuleBody = zod.object({
+  "name": zod.string(),
+  "minScore": zod.number().default(createOutreachRuleBodyMinScoreDefault),
+  "minRpm": zod.number().default(createOutreachRuleBodyMinRpmDefault),
+  "equipmentTypes": zod.array(zod.string()).optional(),
+  "autoSend": zod.boolean().default(createOutreachRuleBodyAutoSendDefault)
+})
+
+
+/**
+ * @summary Update an outreach rule
+ */
+export const UpdateOutreachRuleParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdateOutreachRuleBody = zod.object({
+  "name": zod.string().optional(),
+  "minScore": zod.number().optional(),
+  "minRpm": zod.number().optional(),
+  "equipmentTypes": zod.array(zod.string()).optional(),
+  "autoSend": zod.boolean().optional(),
+  "active": zod.boolean().optional()
+})
+
+export const UpdateOutreachRuleResponse = zod.object({
+  "id": zod.number(),
+  "workspaceId": zod.number(),
+  "name": zod.string(),
+  "minScore": zod.number(),
+  "minRpm": zod.number(),
+  "equipmentTypes": zod.array(zod.string()),
+  "autoSend": zod.boolean(),
+  "active": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Delete an outreach rule
+ */
+export const DeleteOutreachRuleParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const DeleteOutreachRuleResponse = zod.object({
+  "message": zod.string()
+})
+
+
+/**
+ * @summary Get outreach queue (draft and sent attempts)
+ */
+export const GetOutreachQueueResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.number(),
+  "workspaceId": zod.number(),
+  "ruleId": zod.number().nullish(),
+  "loadBoardResultId": zod.number().nullish(),
+  "loadId": zod.number().nullish(),
+  "lane": zod.string(),
+  "brokerName": zod.string().nullish(),
+  "rate": zod.number(),
+  "counterRate": zod.number(),
+  "counterRpm": zod.number().nullish(),
+  "equipmentType": zod.string().nullish(),
+  "matchScore": zod.number().nullish(),
+  "draftSubject": zod.string().nullish(),
+  "draftContent": zod.string(),
+  "status": zod.string(),
+  "simulatedReply": zod.string().nullish(),
+  "sentAt": zod.coerce.date().nullish(),
+  "repliedAt": zod.coerce.date().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})),
+  "stats": zod.object({
+  "drafts": zod.number(),
+  "sent": zod.number(),
+  "replied": zod.number(),
+  "booked": zod.number(),
+  "total": zod.number()
+})
+})
+
+
+/**
+ * @summary List all outreach attempts
+ */
+export const ListOutreachHistoryQueryParams = zod.object({
+  "loadId": zod.coerce.number().nullish(),
+  "loadBoardResultId": zod.coerce.number().nullish(),
+  "status": zod.coerce.string().optional()
+})
+
+export const ListOutreachHistoryResponseItem = zod.object({
+  "id": zod.number(),
+  "workspaceId": zod.number(),
+  "ruleId": zod.number().nullish(),
+  "loadBoardResultId": zod.number().nullish(),
+  "loadId": zod.number().nullish(),
+  "lane": zod.string(),
+  "brokerName": zod.string().nullish(),
+  "rate": zod.number(),
+  "counterRate": zod.number(),
+  "counterRpm": zod.number().nullish(),
+  "equipmentType": zod.string().nullish(),
+  "matchScore": zod.number().nullish(),
+  "draftSubject": zod.string().nullish(),
+  "draftContent": zod.string(),
+  "status": zod.string(),
+  "simulatedReply": zod.string().nullish(),
+  "sentAt": zod.coerce.date().nullish(),
+  "repliedAt": zod.coerce.date().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+export const ListOutreachHistoryResponse = zod.array(ListOutreachHistoryResponseItem)
+
+
+/**
+ * @summary Mark a draft attempt as sent
+ */
+export const SendOutreachAttemptParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const SendOutreachAttemptResponse = zod.object({
+  "id": zod.number(),
+  "workspaceId": zod.number(),
+  "ruleId": zod.number().nullish(),
+  "loadBoardResultId": zod.number().nullish(),
+  "loadId": zod.number().nullish(),
+  "lane": zod.string(),
+  "brokerName": zod.string().nullish(),
+  "rate": zod.number(),
+  "counterRate": zod.number(),
+  "counterRpm": zod.number().nullish(),
+  "equipmentType": zod.string().nullish(),
+  "matchScore": zod.number().nullish(),
+  "draftSubject": zod.string().nullish(),
+  "draftContent": zod.string(),
+  "status": zod.string(),
+  "simulatedReply": zod.string().nullish(),
+  "sentAt": zod.coerce.date().nullish(),
+  "repliedAt": zod.coerce.date().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Dismiss an outreach attempt
+ */
+export const DismissOutreachAttemptParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const DismissOutreachAttemptResponse = zod.object({
+  "message": zod.string()
+})
+
+
+/**
+ * @summary Simulate a broker reply (demo)
+ */
+export const SimulateOutreachReplyParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const SimulateOutreachReplyResponse = zod.object({
+  "id": zod.number(),
+  "workspaceId": zod.number(),
+  "ruleId": zod.number().nullish(),
+  "loadBoardResultId": zod.number().nullish(),
+  "loadId": zod.number().nullish(),
+  "lane": zod.string(),
+  "brokerName": zod.string().nullish(),
+  "rate": zod.number(),
+  "counterRate": zod.number(),
+  "counterRpm": zod.number().nullish(),
+  "equipmentType": zod.string().nullish(),
+  "matchScore": zod.number().nullish(),
+  "draftSubject": zod.string().nullish(),
+  "draftContent": zod.string(),
+  "status": zod.string(),
+  "simulatedReply": zod.string().nullish(),
+  "sentAt": zod.coerce.date().nullish(),
+  "repliedAt": zod.coerce.date().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
  * @summary Generate AI negotiation strategy for a load
  */
 export const NegotiateLoadParams = zod.object({

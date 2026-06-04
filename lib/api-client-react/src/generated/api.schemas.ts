@@ -1053,6 +1053,83 @@ export interface LoadBoardPromoteResult {
   load?: Load;
 }
 
+export interface OutreachRule {
+  id: number;
+  workspaceId: number;
+  name: string;
+  minScore: number;
+  minRpm: number;
+  equipmentTypes: string[];
+  autoSend: boolean;
+  active: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface OutreachRuleInput {
+  name: string;
+  minScore?: number;
+  minRpm?: number;
+  equipmentTypes?: string[];
+  autoSend?: boolean;
+}
+
+export interface OutreachRuleUpdate {
+  name?: string;
+  minScore?: number;
+  minRpm?: number;
+  equipmentTypes?: string[];
+  autoSend?: boolean;
+  active?: boolean;
+}
+
+export interface OutreachAttempt {
+  id: number;
+  workspaceId: number;
+  /** @nullable */
+  ruleId?: number | null;
+  /** @nullable */
+  loadBoardResultId?: number | null;
+  /** @nullable */
+  loadId?: number | null;
+  lane: string;
+  /** @nullable */
+  brokerName?: string | null;
+  rate: number;
+  counterRate: number;
+  /** @nullable */
+  counterRpm?: number | null;
+  /** @nullable */
+  equipmentType?: string | null;
+  /** @nullable */
+  matchScore?: number | null;
+  /** @nullable */
+  draftSubject?: string | null;
+  draftContent: string;
+  status: string;
+  /** @nullable */
+  simulatedReply?: string | null;
+  /** @nullable */
+  sentAt?: string | null;
+  /** @nullable */
+  repliedAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface OutreachStats {
+  drafts: number;
+  sent: number;
+  replied: number;
+  booked: number;
+  total: number;
+}
+
+export interface OutreachQueueResponse {
+  items: OutreachAttempt[];
+  stats: OutreachStats;
+}
+
 export type ListLoadsParams = {
 status?: string;
 /**
@@ -1148,5 +1225,17 @@ page?: number | null;
  * @nullable
  */
 limit?: number | null;
+};
+
+export type ListOutreachHistoryParams = {
+/**
+ * @nullable
+ */
+loadId?: number | null;
+/**
+ * @nullable
+ */
+loadBoardResultId?: number | null;
+status?: string;
 };
 

@@ -1,4 +1,5 @@
 import { db, loadBoardConfigsTable, loadBoardResultsTable, driversTable } from "@workspace/db";
+import { runOutreachEvaluation } from "./outreach-service";
 import { eq, and, lt, inArray } from "drizzle-orm";
 import { logger } from "./logger";
 
@@ -320,6 +321,9 @@ async function runAllDueWorkspaces(): Promise<void> {
     if (minutesSince >= config.pollIntervalMinutes) {
       await runIngestionForWorkspace(config.workspaceId).catch(err => {
         logger.error({ err, workspaceId: config.workspaceId }, "Load board workspace ingestion failed");
+      });
+      await runOutreachEvaluation(config.workspaceId).catch(err => {
+        logger.error({ err, workspaceId: config.workspaceId }, "Outreach evaluation failed");
       });
     }
   }
