@@ -5,6 +5,7 @@ import { eq, and, desc } from "drizzle-orm";
 import { requireAuth } from "./auth";
 import { getWorkspaceId } from "./workspaces";
 import { runIngestionForWorkspace } from "../lib/load-board-service";
+import { runAutomationEvaluation } from "../lib/automation-service";
 
 const router = Router();
 
@@ -47,8 +48,10 @@ router.post("/load-board/config", requireAuth, async (req: any, res) => {
         .returning();
     }
 
-    // Trigger immediate ingestion in background
-    runIngestionForWorkspace(workspaceId).catch(err => req.log.error({ err }, "Post-config ingestion failed"));
+    // Trigger immediate ingestion + automation evaluation in background
+    runIngestionForWorkspace(workspaceId)
+      .then(() => runAutomationEvaluation(workspaceId))
+      .catch(err => req.log.error({ err }, "Post-config ingestion/automation failed"));
 
     return res.json(config);
   } catch (err) {
@@ -112,6 +115,8 @@ router.post("/load-board/refresh", requireAuth, async (req: any, res) => {
     if (!workspaceId) return res.status(400).json({ error: "No workspace" });
 
     const result = await runIngestionForWorkspace(workspaceId);
+    // Run automation evaluation after manual refresh (non-blocking — result already sent)
+    runAutomationEvaluation(workspaceId).catch(err => req.log.error({ err }, "Post-refresh automation failed"));
     return res.json({ message: "Refresh complete", ...result });
   } catch (err) {
     req.log.error({ err }, "RefreshLoadBoard error");

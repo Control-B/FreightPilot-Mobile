@@ -3,7 +3,7 @@ import {
   loadBoardResultsTable, loadsTable, outreachAttemptsTable, activityItemsTable,
 } from "@workspace/db";
 import type { AutomationRule, LoadBoardResult } from "@workspace/db";
-import { eq, and, isNotNull, desc, gte } from "drizzle-orm";
+import { eq, and, isNotNull, desc, gte, inArray } from "drizzle-orm";
 import { logger } from "./logger";
 import { generateOutreachDraft } from "./outreach-service";
 
@@ -213,11 +213,14 @@ export async function runAutomationEvaluation(workspaceId: number): Promise<void
       return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
     });
 
+    // Exclude dry-run events: a dry-run match should not block live execution when the rule goes live
     const processed = await db.selectDistinct({ rid: automationEventsTable.loadBoardResultId })
       .from(automationEventsTable)
       .where(and(
         eq(automationEventsTable.workspaceId, workspaceId),
         isNotNull(automationEventsTable.loadBoardResultId),
+        // Only real executions (auto_book / auto_counter) count as "processed"
+        inArray(automationEventsTable.actionTaken, ["auto_book", "auto_counter"]),
       ));
 
     const processedIds = new Set(
