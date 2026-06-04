@@ -1281,6 +1281,187 @@ export const GenerateProfitPlanResponse = zod.object({
 
 
 /**
+ * @summary Get load board configuration for this workspace
+ */
+export const GetLoadBoardConfigResponse = zod.object({
+  "id": zod.number(),
+  "workspaceId": zod.number(),
+  "equipmentTypes": zod.array(zod.string()).optional(),
+  "originStates": zod.array(zod.string()).optional(),
+  "destinationStates": zod.array(zod.string()).optional(),
+  "minRpm": zod.number(),
+  "maxDeadheadMiles": zod.number(),
+  "pollIntervalMinutes": zod.number(),
+  "active": zod.boolean(),
+  "lastRunAt": zod.string().nullish(),
+  "loadsFoundLastRun": zod.number(),
+  "highScoreMatchesLastRun": zod.number(),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Create or update load board configuration
+ */
+export const UpsertLoadBoardConfigBody = zod.object({
+  "equipmentTypes": zod.array(zod.string()).optional(),
+  "originStates": zod.array(zod.string()).optional(),
+  "destinationStates": zod.array(zod.string()).optional(),
+  "minRpm": zod.number().optional(),
+  "maxDeadheadMiles": zod.number().optional(),
+  "pollIntervalMinutes": zod.union([zod.literal(5),zod.literal(10),zod.literal(15),zod.literal(30)]).optional(),
+  "active": zod.boolean().optional()
+})
+
+export const UpsertLoadBoardConfigResponse = zod.object({
+  "id": zod.number(),
+  "workspaceId": zod.number(),
+  "equipmentTypes": zod.array(zod.string()).optional(),
+  "originStates": zod.array(zod.string()).optional(),
+  "destinationStates": zod.array(zod.string()).optional(),
+  "minRpm": zod.number(),
+  "maxDeadheadMiles": zod.number(),
+  "pollIntervalMinutes": zod.number(),
+  "active": zod.boolean(),
+  "lastRunAt": zod.string().nullish(),
+  "loadsFoundLastRun": zod.number(),
+  "highScoreMatchesLastRun": zod.number(),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary List load board results with optional filters
+ */
+export const ListLoadBoardResultsQueryParams = zod.object({
+  "status": zod.coerce.string().nullish(),
+  "equipment": zod.coerce.string().nullish(),
+  "minScore": zod.coerce.number().nullish(),
+  "page": zod.coerce.number().nullish(),
+  "limit": zod.coerce.number().nullish()
+})
+
+export const ListLoadBoardResultsResponse = zod.object({
+  "results": zod.array(zod.object({
+  "id": zod.number(),
+  "workspaceId": zod.number(),
+  "externalId": zod.string(),
+  "originCity": zod.string(),
+  "originState": zod.string(),
+  "destinationCity": zod.string(),
+  "destinationState": zod.string(),
+  "pickupDate": zod.string(),
+  "deliveryDate": zod.string().nullish(),
+  "equipmentType": zod.string(),
+  "weight": zod.number().nullish(),
+  "rate": zod.number(),
+  "loadedMiles": zod.number().nullish(),
+  "deadheadMiles": zod.number().nullish(),
+  "brokerName": zod.string().nullish(),
+  "commodity": zod.string().nullish(),
+  "matchedDriverId": zod.number().nullish(),
+  "matchedDriverName": zod.string().nullish(),
+  "matchScore": zod.number().nullish(),
+  "status": zod.enum(['new', 'promoted', 'dismissed']),
+  "promotedLoadId": zod.number().nullish(),
+  "createdAt": zod.string()
+})),
+  "total": zod.number(),
+  "page": zod.number(),
+  "limit": zod.number(),
+  "stats": zod.object({
+  "totalFound": zod.number(),
+  "newCount": zod.number(),
+  "promotedCount": zod.number(),
+  "highScoreCount": zod.number()
+}),
+  "lastSyncedAt": zod.string().nullish()
+})
+
+
+/**
+ * @summary Manually trigger load board ingestion
+ */
+export const RefreshLoadBoardResponse = zod.object({
+  "message": zod.string(),
+  "found": zod.number(),
+  "highScore": zod.number()
+})
+
+
+/**
+ * @summary Promote a load board result to the main pipeline
+ */
+export const PromoteLoadBoardResultParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const PromoteLoadBoardResultResponse = zod.object({
+  "message": zod.string(),
+  "load": zod.object({
+  "id": zod.number(),
+  "originCity": zod.string(),
+  "originState": zod.string(),
+  "destinationCity": zod.string(),
+  "destinationState": zod.string(),
+  "pickupDate": zod.string(),
+  "deliveryDate": zod.string().nullish(),
+  "equipmentType": zod.string(),
+  "weight": zod.number().nullish(),
+  "rate": zod.number(),
+  "loadedMiles": zod.number().nullish(),
+  "deadheadMiles": zod.number().nullish(),
+  "brokerName": zod.string().nullish(),
+  "brokerEmail": zod.string().nullish(),
+  "brokerPhone": zod.string().nullish(),
+  "commodity": zod.string().nullish(),
+  "appointmentType": zod.string().nullish(),
+  "status": zod.enum(['found', 'offered', 'negotiating', 'booked', 'dispatched', 'delivered', 'paid', 'rejected']),
+  "score": zod.number().nullish(),
+  "driverId": zod.number().nullish(),
+  "driver": zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "phone": zod.string(),
+  "email": zod.string(),
+  "mcNumber": zod.string().nullish(),
+  "dotNumber": zod.string().nullish(),
+  "equipmentType": zod.string(),
+  "homeBaseCity": zod.string(),
+  "homeBaseState": zod.string(),
+  "currentLocation": zod.string().nullish(),
+  "availableDate": zod.string().nullish(),
+  "preferredLanes": zod.string().nullish(),
+  "avoidedLanes": zod.string().nullish(),
+  "minimumRpm": zod.number().nullish(),
+  "maxWeight": zod.number().nullish(),
+  "hazmatEndorsement": zod.boolean().optional(),
+  "tankerEndorsement": zod.boolean().optional(),
+  "teamDriver": zod.boolean().optional(),
+  "notes": zod.string().nullish(),
+  "workspaceId": zod.number().optional(),
+  "createdAt": zod.string()
+}).optional(),
+  "workspaceId": zod.number().optional(),
+  "notes": zod.string().nullish(),
+  "createdAt": zod.string()
+}).optional()
+})
+
+
+/**
+ * @summary Dismiss a load board result
+ */
+export const DismissLoadBoardResultParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const DismissLoadBoardResultResponse = zod.object({
+  "message": zod.string()
+})
+
+
+/**
  * @summary Generate AI negotiation strategy for a load
  */
 export const NegotiateLoadParams = zod.object({

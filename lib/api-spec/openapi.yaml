@@ -40,6 +40,8 @@ tags:
     description: Weekly profit planner
   - name: intelligence
     description: AI negotiation and intelligence
+  - name: load-board
+    description: Load board ingestion and auto-match engine
 
 paths:
   /healthz:
@@ -1021,6 +1023,122 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ProfitPlanResult"
+
+  # Load Board
+  /load-board/config:
+    get:
+      operationId: getLoadBoardConfig
+      tags: [load-board]
+      summary: Get load board configuration for this workspace
+      responses:
+        "200":
+          description: Config or null
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoadBoardConfig"
+    post:
+      operationId: upsertLoadBoardConfig
+      tags: [load-board]
+      summary: Create or update load board configuration
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoadBoardConfigInput"
+      responses:
+        "200":
+          description: Updated config
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoadBoardConfig"
+
+  /load-board/results:
+    get:
+      operationId: listLoadBoardResults
+      tags: [load-board]
+      summary: List load board results with optional filters
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: equipment
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: minScore
+          in: query
+          schema:
+            type: ["integer", "null"]
+        - name: page
+          in: query
+          schema:
+            type: ["integer", "null"]
+        - name: limit
+          in: query
+          schema:
+            type: ["integer", "null"]
+      responses:
+        "200":
+          description: Paginated results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoadBoardResultsPage"
+
+  /load-board/refresh:
+    post:
+      operationId: refreshLoadBoard
+      tags: [load-board]
+      summary: Manually trigger load board ingestion
+      responses:
+        "200":
+          description: Refresh result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoadBoardRefreshResult"
+
+  /load-board/results/{id}/promote:
+    post:
+      operationId: promoteLoadBoardResult
+      tags: [load-board]
+      summary: Promote a load board result to the main pipeline
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Promoted load
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoadBoardPromoteResult"
+
+  /load-board/results/{id}/dismiss:
+    post:
+      operationId: dismissLoadBoardResult
+      tags: [load-board]
+      summary: Dismiss a load board result
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Dismissed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
 
   # AI Negotiation
   /loads/{id}/negotiate:
@@ -2179,3 +2297,168 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/WeeklyRevenuePoint"
+
+    # Load Board schemas
+    LoadBoardConfig:
+      type: object
+      required: [id, workspaceId, minRpm, maxDeadheadMiles, pollIntervalMinutes, active, loadsFoundLastRun, highScoreMatchesLastRun, createdAt]
+      properties:
+        id:
+          type: integer
+        workspaceId:
+          type: integer
+        equipmentTypes:
+          type: array
+          items:
+            type: string
+        originStates:
+          type: array
+          items:
+            type: string
+        destinationStates:
+          type: array
+          items:
+            type: string
+        minRpm:
+          type: number
+        maxDeadheadMiles:
+          type: number
+        pollIntervalMinutes:
+          type: integer
+        active:
+          type: boolean
+        lastRunAt:
+          type: ["string", "null"]
+        loadsFoundLastRun:
+          type: integer
+        highScoreMatchesLastRun:
+          type: integer
+        createdAt:
+          type: string
+
+    LoadBoardConfigInput:
+      type: object
+      properties:
+        equipmentTypes:
+          type: array
+          items:
+            type: string
+        originStates:
+          type: array
+          items:
+            type: string
+        destinationStates:
+          type: array
+          items:
+            type: string
+        minRpm:
+          type: number
+        maxDeadheadMiles:
+          type: number
+        pollIntervalMinutes:
+          type: integer
+          enum: [5, 10, 15, 30]
+        active:
+          type: boolean
+
+    LoadBoardResult:
+      type: object
+      required: [id, workspaceId, externalId, originCity, originState, destinationCity, destinationState, pickupDate, equipmentType, rate, status, createdAt]
+      properties:
+        id:
+          type: integer
+        workspaceId:
+          type: integer
+        externalId:
+          type: string
+        originCity:
+          type: string
+        originState:
+          type: string
+        destinationCity:
+          type: string
+        destinationState:
+          type: string
+        pickupDate:
+          type: string
+        deliveryDate:
+          type: ["string", "null"]
+        equipmentType:
+          type: string
+        weight:
+          type: ["number", "null"]
+        rate:
+          type: number
+        loadedMiles:
+          type: ["number", "null"]
+        deadheadMiles:
+          type: ["number", "null"]
+        brokerName:
+          type: ["string", "null"]
+        commodity:
+          type: ["string", "null"]
+        matchedDriverId:
+          type: ["integer", "null"]
+        matchedDriverName:
+          type: ["string", "null"]
+        matchScore:
+          type: ["integer", "null"]
+        status:
+          type: string
+          enum: [new, promoted, dismissed]
+        promotedLoadId:
+          type: ["integer", "null"]
+        createdAt:
+          type: string
+
+    LoadBoardStats:
+      type: object
+      required: [totalFound, newCount, promotedCount, highScoreCount]
+      properties:
+        totalFound:
+          type: integer
+        newCount:
+          type: integer
+        promotedCount:
+          type: integer
+        highScoreCount:
+          type: integer
+
+    LoadBoardResultsPage:
+      type: object
+      required: [results, total, page, limit, stats]
+      properties:
+        results:
+          type: array
+          items:
+            $ref: "#/components/schemas/LoadBoardResult"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+        stats:
+          $ref: "#/components/schemas/LoadBoardStats"
+        lastSyncedAt:
+          type: ["string", "null"]
+
+    LoadBoardRefreshResult:
+      type: object
+      required: [message, found, highScore]
+      properties:
+        message:
+          type: string
+        found:
+          type: integer
+        highScore:
+          type: integer
+
+    LoadBoardPromoteResult:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+        load:
+          $ref: "#/components/schemas/Load"

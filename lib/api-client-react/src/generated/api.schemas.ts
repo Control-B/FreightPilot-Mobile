@@ -944,6 +944,115 @@ export interface ExecutiveDashboard {
   weeklyRevenue: WeeklyRevenuePoint[];
 }
 
+export interface LoadBoardConfig {
+  id: number;
+  workspaceId: number;
+  equipmentTypes?: string[];
+  originStates?: string[];
+  destinationStates?: string[];
+  minRpm: number;
+  maxDeadheadMiles: number;
+  pollIntervalMinutes: number;
+  active: boolean;
+  /** @nullable */
+  lastRunAt?: string | null;
+  loadsFoundLastRun: number;
+  highScoreMatchesLastRun: number;
+  createdAt: string;
+}
+
+export type LoadBoardConfigInputPollIntervalMinutes = typeof LoadBoardConfigInputPollIntervalMinutes[keyof typeof LoadBoardConfigInputPollIntervalMinutes];
+
+
+export const LoadBoardConfigInputPollIntervalMinutes = {
+  NUMBER_5: 5,
+  NUMBER_10: 10,
+  NUMBER_15: 15,
+  NUMBER_30: 30,
+} as const;
+
+export interface LoadBoardConfigInput {
+  equipmentTypes?: string[];
+  originStates?: string[];
+  destinationStates?: string[];
+  minRpm?: number;
+  maxDeadheadMiles?: number;
+  pollIntervalMinutes?: LoadBoardConfigInputPollIntervalMinutes;
+  active?: boolean;
+}
+
+export type LoadBoardResultStatus = typeof LoadBoardResultStatus[keyof typeof LoadBoardResultStatus];
+
+
+export const LoadBoardResultStatus = {
+  new: 'new',
+  promoted: 'promoted',
+  dismissed: 'dismissed',
+} as const;
+
+export interface LoadBoardResult {
+  id: number;
+  workspaceId: number;
+  externalId: string;
+  originCity: string;
+  originState: string;
+  destinationCity: string;
+  destinationState: string;
+  pickupDate: string;
+  /** @nullable */
+  deliveryDate?: string | null;
+  equipmentType: string;
+  /** @nullable */
+  weight?: number | null;
+  rate: number;
+  /** @nullable */
+  loadedMiles?: number | null;
+  /** @nullable */
+  deadheadMiles?: number | null;
+  /** @nullable */
+  brokerName?: string | null;
+  /** @nullable */
+  commodity?: string | null;
+  /** @nullable */
+  matchedDriverId?: number | null;
+  /** @nullable */
+  matchedDriverName?: string | null;
+  /** @nullable */
+  matchScore?: number | null;
+  status: LoadBoardResultStatus;
+  /** @nullable */
+  promotedLoadId?: number | null;
+  createdAt: string;
+}
+
+export interface LoadBoardStats {
+  totalFound: number;
+  newCount: number;
+  promotedCount: number;
+  highScoreCount: number;
+}
+
+export interface LoadBoardResultsPage {
+  results: LoadBoardResult[];
+  total: number;
+  page: number;
+  limit: number;
+  stats: LoadBoardStats;
+  /** @nullable */
+  lastSyncedAt?: string | null;
+}
+
+export interface LoadBoardRefreshResult {
+  message: string;
+  found: number;
+  highScore: number;
+}
+
+export interface LoadBoardPromoteResult {
+  message: string;
+  load?: Load;
+}
+
 export type ListLoadsParams = {
 status?: string;
 /**
@@ -1016,5 +1125,28 @@ driverId?: number | null;
  * @nullable
  */
 status?: string | null;
+};
+
+export type ListLoadBoardResultsParams = {
+/**
+ * @nullable
+ */
+status?: string | null;
+/**
+ * @nullable
+ */
+equipment?: string | null;
+/**
+ * @nullable
+ */
+minScore?: number | null;
+/**
+ * @nullable
+ */
+page?: number | null;
+/**
+ * @nullable
+ */
+limit?: number | null;
 };
 

@@ -49,11 +49,17 @@ import type {
   ListAiMessagesParams,
   ListComplianceItemsParams,
   ListDocumentsParams,
+  ListLoadBoardResultsParams,
   ListLoadsParams,
   ListReloadSuggestionsParams,
   ListRevenueRecordsParams,
   ListRoutesParams,
   Load,
+  LoadBoardConfig,
+  LoadBoardConfigInput,
+  LoadBoardPromoteResult,
+  LoadBoardRefreshResult,
+  LoadBoardResultsPage,
   LoadChain,
   LoadInput,
   LoadScore,
@@ -3943,6 +3949,448 @@ export const useGenerateProfitPlan = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getGenerateProfitPlanMutationOptions(options));
+    }
+
+export const getGetLoadBoardConfigUrl = () => {
+
+
+
+
+  return `/api/load-board/config`
+}
+
+/**
+ * @summary Get load board configuration for this workspace
+ */
+export const getLoadBoardConfig = async ( options?: RequestInit): Promise<LoadBoardConfig> => {
+
+  return customFetch<LoadBoardConfig>(getGetLoadBoardConfigUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetLoadBoardConfigQueryKey = () => {
+    return [
+    `/api/load-board/config`
+    ] as const;
+    }
+
+
+export const getGetLoadBoardConfigQueryOptions = <TData = Awaited<ReturnType<typeof getLoadBoardConfig>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getLoadBoardConfig>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetLoadBoardConfigQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getLoadBoardConfig>>> = ({ signal }) => getLoadBoardConfig({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getLoadBoardConfig>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetLoadBoardConfigQueryResult = NonNullable<Awaited<ReturnType<typeof getLoadBoardConfig>>>
+export type GetLoadBoardConfigQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get load board configuration for this workspace
+ */
+
+export function useGetLoadBoardConfig<TData = Awaited<ReturnType<typeof getLoadBoardConfig>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getLoadBoardConfig>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetLoadBoardConfigQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getUpsertLoadBoardConfigUrl = () => {
+
+
+
+
+  return `/api/load-board/config`
+}
+
+/**
+ * @summary Create or update load board configuration
+ */
+export const upsertLoadBoardConfig = async (loadBoardConfigInput: LoadBoardConfigInput, options?: RequestInit): Promise<LoadBoardConfig> => {
+
+  return customFetch<LoadBoardConfig>(getUpsertLoadBoardConfigUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      loadBoardConfigInput,)
+  }
+);}
+
+
+
+
+export const getUpsertLoadBoardConfigMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof upsertLoadBoardConfig>>, TError,{data: BodyType<LoadBoardConfigInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof upsertLoadBoardConfig>>, TError,{data: BodyType<LoadBoardConfigInput>}, TContext> => {
+
+const mutationKey = ['upsertLoadBoardConfig'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof upsertLoadBoardConfig>>, {data: BodyType<LoadBoardConfigInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  upsertLoadBoardConfig(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpsertLoadBoardConfigMutationResult = NonNullable<Awaited<ReturnType<typeof upsertLoadBoardConfig>>>
+    export type UpsertLoadBoardConfigMutationBody = BodyType<LoadBoardConfigInput>
+    export type UpsertLoadBoardConfigMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Create or update load board configuration
+ */
+export const useUpsertLoadBoardConfig = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof upsertLoadBoardConfig>>, TError,{data: BodyType<LoadBoardConfigInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof upsertLoadBoardConfig>>,
+        TError,
+        {data: BodyType<LoadBoardConfigInput>},
+        TContext
+      > => {
+      return useMutation(getUpsertLoadBoardConfigMutationOptions(options));
+    }
+
+export const getListLoadBoardResultsUrl = (params?: ListLoadBoardResultsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/load-board/results?${stringifiedParams}` : `/api/load-board/results`
+}
+
+/**
+ * @summary List load board results with optional filters
+ */
+export const listLoadBoardResults = async (params?: ListLoadBoardResultsParams, options?: RequestInit): Promise<LoadBoardResultsPage> => {
+
+  return customFetch<LoadBoardResultsPage>(getListLoadBoardResultsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListLoadBoardResultsQueryKey = (params?: ListLoadBoardResultsParams,) => {
+    return [
+    `/api/load-board/results`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListLoadBoardResultsQueryOptions = <TData = Awaited<ReturnType<typeof listLoadBoardResults>>, TError = ErrorType<unknown>>(params?: ListLoadBoardResultsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listLoadBoardResults>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListLoadBoardResultsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listLoadBoardResults>>> = ({ signal }) => listLoadBoardResults(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listLoadBoardResults>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListLoadBoardResultsQueryResult = NonNullable<Awaited<ReturnType<typeof listLoadBoardResults>>>
+export type ListLoadBoardResultsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List load board results with optional filters
+ */
+
+export function useListLoadBoardResults<TData = Awaited<ReturnType<typeof listLoadBoardResults>>, TError = ErrorType<unknown>>(
+ params?: ListLoadBoardResultsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listLoadBoardResults>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListLoadBoardResultsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getRefreshLoadBoardUrl = () => {
+
+
+
+
+  return `/api/load-board/refresh`
+}
+
+/**
+ * @summary Manually trigger load board ingestion
+ */
+export const refreshLoadBoard = async ( options?: RequestInit): Promise<LoadBoardRefreshResult> => {
+
+  return customFetch<LoadBoardRefreshResult>(getRefreshLoadBoardUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+export const getRefreshLoadBoardMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof refreshLoadBoard>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof refreshLoadBoard>>, TError,void, TContext> => {
+
+const mutationKey = ['refreshLoadBoard'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof refreshLoadBoard>>, void> = () => {
+
+
+          return  refreshLoadBoard(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RefreshLoadBoardMutationResult = NonNullable<Awaited<ReturnType<typeof refreshLoadBoard>>>
+
+    export type RefreshLoadBoardMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Manually trigger load board ingestion
+ */
+export const useRefreshLoadBoard = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof refreshLoadBoard>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof refreshLoadBoard>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getRefreshLoadBoardMutationOptions(options));
+    }
+
+export const getPromoteLoadBoardResultUrl = (id: number,) => {
+
+
+
+
+  return `/api/load-board/results/${id}/promote`
+}
+
+/**
+ * @summary Promote a load board result to the main pipeline
+ */
+export const promoteLoadBoardResult = async (id: number, options?: RequestInit): Promise<LoadBoardPromoteResult> => {
+
+  return customFetch<LoadBoardPromoteResult>(getPromoteLoadBoardResultUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+export const getPromoteLoadBoardResultMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof promoteLoadBoardResult>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof promoteLoadBoardResult>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['promoteLoadBoardResult'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof promoteLoadBoardResult>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  promoteLoadBoardResult(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PromoteLoadBoardResultMutationResult = NonNullable<Awaited<ReturnType<typeof promoteLoadBoardResult>>>
+
+    export type PromoteLoadBoardResultMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Promote a load board result to the main pipeline
+ */
+export const usePromoteLoadBoardResult = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof promoteLoadBoardResult>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof promoteLoadBoardResult>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getPromoteLoadBoardResultMutationOptions(options));
+    }
+
+export const getDismissLoadBoardResultUrl = (id: number,) => {
+
+
+
+
+  return `/api/load-board/results/${id}/dismiss`
+}
+
+/**
+ * @summary Dismiss a load board result
+ */
+export const dismissLoadBoardResult = async (id: number, options?: RequestInit): Promise<MessageResponse> => {
+
+  return customFetch<MessageResponse>(getDismissLoadBoardResultUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+export const getDismissLoadBoardResultMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof dismissLoadBoardResult>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof dismissLoadBoardResult>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['dismissLoadBoardResult'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof dismissLoadBoardResult>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  dismissLoadBoardResult(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DismissLoadBoardResultMutationResult = NonNullable<Awaited<ReturnType<typeof dismissLoadBoardResult>>>
+
+    export type DismissLoadBoardResultMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Dismiss a load board result
+ */
+export const useDismissLoadBoardResult = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof dismissLoadBoardResult>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof dismissLoadBoardResult>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getDismissLoadBoardResultMutationOptions(options));
     }
 
 export const getNegotiateLoadUrl = (id: number,) => {
