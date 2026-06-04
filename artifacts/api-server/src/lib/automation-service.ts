@@ -25,6 +25,9 @@ function computeRpm(rate: number, miles: number | null | undefined): number {
 }
 
 function ruleMatchesResult(rule: AutomationRule, result: LoadBoardResult): boolean {
+  // Driver-specific rules only match loads assigned to that driver
+  if (rule.driverId != null && result.matchedDriverId !== rule.driverId) return false;
+
   const rpm = computeRpm(result.rate, result.loadedMiles);
   if (rpm < rule.minRpm) return false;
 
@@ -198,6 +201,15 @@ export async function runAutomationEvaluation(workspaceId: number): Promise<void
       ));
 
     if (!rules.length) return;
+
+    // Driver-specific rules take precedence over global rules (driverId=null).
+    // Within each group, earlier createdAt wins (insertion order).
+    rules.sort((a, b) => {
+      const aSpecific = a.driverId != null ? 0 : 1;
+      const bSpecific = b.driverId != null ? 0 : 1;
+      if (aSpecific !== bSpecific) return aSpecific - bSpecific;
+      return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+    });
 
     const processed = await db.selectDistinct({ rid: automationEventsTable.loadBoardResultId })
       .from(automationEventsTable)

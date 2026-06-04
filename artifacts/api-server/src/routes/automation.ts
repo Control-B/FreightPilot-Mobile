@@ -186,7 +186,7 @@ router.get("/automation/events", requireAuth, async (req: any, res) => {
 
 // ── Dry Run ─────────────────────────────────────────────────
 
-router.post("/automation/dry-run", requireAuth, async (req: any, res) => {
+async function handleDryRun(req: any, res: any) {
   try {
     const workspaceId = await getWorkspaceId(req.userId);
     if (!workspaceId) return res.status(400).json({ error: "No workspace" });
@@ -204,6 +204,10 @@ router.post("/automation/dry-run", requireAuth, async (req: any, res) => {
     req.log.error({ err }, "RunAutomationDryRun error");
     return res.status(500).json({ error: "Internal server error" });
   }
-});
+}
+
+// Both paths per spec: /automation/rules/dry-run (canonical) and /automation/dry-run (legacy alias)
+router.post("/automation/rules/dry-run", requireAuth, handleDryRun);
+router.post("/automation/dry-run", requireAuth, handleDryRun);
 
 export default router;

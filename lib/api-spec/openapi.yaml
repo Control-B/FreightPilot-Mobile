@@ -1499,7 +1499,7 @@ paths:
                 items:
                   $ref: "#/components/schemas/AutomationEvent"
 
-  /automation/dry-run:
+  /automation/rules/dry-run:
     post:
       operationId: runAutomationDryRun
       tags: [automation]

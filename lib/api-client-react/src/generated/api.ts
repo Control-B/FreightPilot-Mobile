@@ -5729,7 +5729,7 @@ export const getRunAutomationDryRunUrl = () => {
 
 
 
-  return `/api/automation/dry-run`
+  return `/api/automation/rules/dry-run`
 }
 
 /**
