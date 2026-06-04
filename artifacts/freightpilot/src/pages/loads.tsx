@@ -1,23 +1,27 @@
 import { useState } from "react";
 import { Link } from "wouter";
-import { useListLoads, useNegotiateLoad, LoadStatus } from "@workspace/api-client-react";
+import { useListLoads, useNegotiateLoad, useUpdateLoadStatus } from "@workspace/api-client-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Plus, Search, MapPin, Calendar, DollarSign, HandshakeIcon, Copy, Phone, Mail, MessageSquare, X } from "lucide-react";
+import { Plus, Search, Calendar, DollarSign, HandshakeIcon, Copy, Phone, Mail, MessageSquare, CheckCircle2, XCircle, ArrowRightLeft } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
+import { useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
 
 const NEGOTIABLE_STATUSES = ["found", "offered", "negotiating"];
 
 function NegotiateModal({ loadId, open, onClose }: { loadId: number; open: boolean; onClose: () => void }) {
   const negotiateMutation = useNegotiateLoad();
+  const statusMutation = useUpdateLoadStatus();
+  const queryClient = useQueryClient();
   const { toast } = useToast();
   const [fetched, setFetched] = useState(false);
+  const [actionDone, setActionDone] = useState<string | null>(null);
 
   if (open && !fetched && !negotiateMutation.isPending && !negotiateMutation.data) {
     setFetched(true);
@@ -30,6 +34,23 @@ function NegotiateModal({ loadId, open, onClose }: { loadId: number; open: boole
     navigator.clipboard.writeText(text).then(() => {
       toast({ title: `${label} copied`, description: "Paste it wherever you need." });
     });
+  }
+
+  function handleAction(status: "booked" | "negotiating" | "rejected", label: string) {
+    statusMutation.mutate(
+      { id: loadId, data: { status } },
+      {
+        onSuccess: () => {
+          setActionDone(status);
+          queryClient.invalidateQueries({ queryKey: ["listLoads"] });
+          toast({ title: `Load ${label}`, description: `Status updated to ${status}.` });
+          setTimeout(() => onClose(), 1200);
+        },
+        onError: () => {
+          toast({ title: "Error", description: "Could not update load status.", variant: "destructive" });
+        },
+      }
+    );
   }
 
   return (
@@ -141,9 +162,48 @@ function NegotiateModal({ loadId, open, onClose }: { loadId: number; open: boole
               </Tabs>
             </div>
 
-            <Button variant="outline" className="w-full" onClick={onClose}>
-              Close
-            </Button>
+            {/* Action buttons */}
+            <div className="border-t pt-4">
+              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3">Take Action on This Load</p>
+              {actionDone ? (
+                <div className="flex items-center justify-center gap-2 py-3 text-sm font-medium text-green-700 bg-green-50 rounded-lg border border-green-200">
+                  <CheckCircle2 className="h-4 w-4" />
+                  Status updated — closing...
+                </div>
+              ) : (
+                <div className="grid grid-cols-3 gap-3">
+                  <Button
+                    className="bg-green-600 hover:bg-green-700 text-white gap-2"
+                    disabled={statusMutation.isPending}
+                    onClick={() => handleAction("booked", "Accepted")}
+                  >
+                    <CheckCircle2 className="h-4 w-4" />
+                    Accept
+                  </Button>
+                  <Button
+                    variant="outline"
+                    className="border-blue-300 text-blue-700 hover:bg-blue-50 gap-2"
+                    disabled={statusMutation.isPending}
+                    onClick={() => handleAction("negotiating", "Countered")}
+                  >
+                    <ArrowRightLeft className="h-4 w-4" />
+                    Counter
+                  </Button>
+                  <Button
+                    variant="outline"
+                    className="border-red-300 text-red-700 hover:bg-red-50 gap-2"
+                    disabled={statusMutation.isPending}
+                    onClick={() => handleAction("rejected", "Rejected")}
+                  >
+                    <XCircle className="h-4 w-4" />
+                    Reject
+                  </Button>
+                </div>
+              )}
+              <Button variant="ghost" size="sm" className="w-full mt-2 text-muted-foreground" onClick={onClose}>
+                Close without action
+              </Button>
+            </div>
           </div>
         )}
       </DialogContent>

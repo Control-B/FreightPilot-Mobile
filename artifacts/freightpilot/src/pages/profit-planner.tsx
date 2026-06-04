@@ -6,8 +6,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { CalendarDays, DollarSign, Truck, Home, TrendingUp, AlertCircle, CheckCircle2, Info, Zap } from "lucide-react";
-import { format, startOfWeek, addDays } from "date-fns";
+import { CalendarDays, Truck, Home, TrendingUp, AlertCircle, CheckCircle2, Info, Zap } from "lucide-react";
+import { format, startOfWeek, addDays, parseISO } from "date-fns";
 
 const HOME_TIME_CONFIG: Record<string, { color: string; icon: React.ReactNode; label: string }> = {
   excellent: { color: "text-green-700 bg-green-50 border-green-200", icon: <CheckCircle2 className="h-4 w-4 text-green-600" />, label: "Home weekends" },
@@ -151,9 +151,11 @@ export default function ProfitPlanner() {
   const [driverId, setDriverId] = useState<string>("");
   const [selectedPlanIdx, setSelectedPlanIdx] = useState(0);
 
-  const weekStart = startOfWeek(new Date(), { weekStartsOn: 1 });
-  const weekStartDate = format(weekStart, "yyyy-MM-dd");
-  const weekLabel = `${format(weekStart, "MMM d")} – ${format(addDays(weekStart, 6), "MMM d, yyyy")}`;
+  const defaultWeekStart = format(startOfWeek(new Date(), { weekStartsOn: 1 }), "yyyy-MM-dd");
+  const [weekStartDate, setWeekStartDate] = useState(defaultWeekStart);
+
+  const parsedWeekStart = (() => { try { return parseISO(weekStartDate); } catch { return new Date(); } })();
+  const weekLabel = `${format(parsedWeekStart, "MMM d")} – ${format(addDays(parsedWeekStart, 6), "MMM d, yyyy")}`;
 
   const handleGenerate = () => {
     if (!driverId) return;
@@ -195,11 +197,18 @@ export default function ProfitPlanner() {
               </Select>
             </div>
             <div className="flex-1 space-y-1.5">
-              <Label>Week</Label>
-              <div className="flex h-9 items-center px-3 border rounded-md bg-slate-50 text-sm text-slate-700">
-                <CalendarDays className="h-4 w-4 mr-2 text-muted-foreground" />
-                {weekLabel}
-              </div>
+              <Label htmlFor="week-picker">Week Starting</Label>
+              <input
+                id="week-picker"
+                type="date"
+                value={weekStartDate}
+                onChange={(e) => {
+                  const d = e.target.value;
+                  if (d) setWeekStartDate(d);
+                }}
+                className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+              />
+              <p className="text-xs text-muted-foreground">{weekLabel}</p>
             </div>
             <Button
               onClick={handleGenerate}

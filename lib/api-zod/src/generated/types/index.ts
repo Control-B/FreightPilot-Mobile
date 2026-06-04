@@ -85,6 +85,7 @@ export * from './topLane';
 export * from './user';
 export * from './userRole';
 export * from './weeklyRevenue';
+export * from './weeklyRevenuePoint';
 export * from './workspace';
 export * from './workspaceInput';
 export * from './workspaceMember';

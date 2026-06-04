@@ -3,6 +3,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { TrendingUp, TrendingDown, Minus, DollarSign, Truck, BarChart3, MapPin, Users, Building2, Sparkles, Activity } from "lucide-react";
+import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip } from "recharts";
+import { format, parseISO } from "date-fns";
 
 function StatCard({
   title,
@@ -208,6 +210,56 @@ export default function ExecutiveDashboard() {
         />
         <HealthScore score={data.businessHealthScore} />
       </div>
+
+      {/* Weekly Revenue Trend Chart */}
+      {data.weeklyRevenue && data.weeklyRevenue.length > 0 && (
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-base font-semibold flex items-center gap-2">
+              <TrendingUp className="h-4 w-4 text-primary" />
+              Weekly Revenue Trend (Last 8 Weeks)
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ResponsiveContainer width="100%" height={220}>
+              <LineChart data={data.weeklyRevenue} margin={{ top: 4, right: 16, left: 0, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
+                <XAxis
+                  dataKey="weekStart"
+                  tickFormatter={(v) => {
+                    try { return format(parseISO(v), "MMM d"); } catch { return v; }
+                  }}
+                  tick={{ fontSize: 11, fill: "#94a3b8" }}
+                  axisLine={false}
+                  tickLine={false}
+                />
+                <YAxis
+                  tickFormatter={(v) => `$${(v / 1000).toFixed(0)}k`}
+                  tick={{ fontSize: 11, fill: "#94a3b8" }}
+                  axisLine={false}
+                  tickLine={false}
+                  width={48}
+                />
+                <Tooltip
+                  formatter={(value: number) => [`$${value.toLocaleString()}`, "Gross Revenue"]}
+                  labelFormatter={(label) => {
+                    try { return `Week of ${format(parseISO(String(label)), "MMM d, yyyy")}`; } catch { return String(label); }
+                  }}
+                  contentStyle={{ fontSize: 12, borderRadius: 8, border: "1px solid #e2e8f0" }}
+                />
+                <Line
+                  type="monotone"
+                  dataKey="revenue"
+                  stroke="hsl(var(--primary))"
+                  strokeWidth={2.5}
+                  dot={{ r: 4, fill: "hsl(var(--primary))", strokeWidth: 0 }}
+                  activeDot={{ r: 6 }}
+                />
+              </LineChart>
+            </ResponsiveContainer>
+          </CardContent>
+        </Card>
+      )}
 
       {/* AI Advisory */}
       {data.advisoryBullets.length > 0 && (

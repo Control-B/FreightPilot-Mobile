@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { db, loadsTable, driversTable } from "@workspace/db";
-import { eq } from "drizzle-orm";
+import { eq, and } from "drizzle-orm";
 import { requireAuth } from "./auth";
 import { getWorkspaceId } from "./workspaces";
 
@@ -145,7 +145,7 @@ router.post("/profit-planner/generate", requireAuth, async (req: any, res) => {
     }
 
     const [driver] = await db.select().from(driversTable)
-      .where(eq(driversTable.id, Number(driverId)))
+      .where(and(eq(driversTable.id, Number(driverId)), eq(driversTable.workspaceId, workspaceId)))
       .limit(1);
     if (!driver) return res.status(404).json({ error: "Driver not found" });
 

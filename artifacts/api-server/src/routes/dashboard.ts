@@ -77,7 +77,7 @@ router.get("/dashboard/executive", requireAuth, async (req: any, res) => {
     if (!workspaceId) return res.json({
       totalRevenue: 0, netProfit: 0, profitPerTruck: 0, costPerMile: 0,
       utilizationPct: 0, revenueGrowthPct: 0, businessHealthScore: 0,
-      topLanes: [], topDrivers: [], topBrokers: [], advisoryBullets: [],
+      topLanes: [], topDrivers: [], topBrokers: [], advisoryBullets: [], weeklyRevenue: [],
     });
 
     const [drivers, loads, revenue, compliance] = await Promise.all([
@@ -177,6 +177,20 @@ router.get("/dashboard/executive", requireAuth, async (req: any, res) => {
     const growthScore = Math.min(100, 50 + revenueGrowthPct);
     const businessHealthScore = Math.round((complianceScore * 0.25 + rpmScore * 0.3 + utilScore * 0.25 + growthScore * 0.2));
 
+    // Weekly revenue trend (last 8 weeks)
+    const weeklyRevenue: { weekStart: string; revenue: number }[] = [];
+    for (let w = 7; w >= 0; w--) {
+      const wStart = new Date(now.getTime() - (w + 1) * 7 * 86400000);
+      const wEnd = new Date(now.getTime() - w * 7 * 86400000);
+      const wRev = revenue
+        .filter(r => new Date(r.createdAt) >= wStart && new Date(r.createdAt) < wEnd)
+        .reduce((s, r) => s + r.grossRevenue, 0);
+      weeklyRevenue.push({
+        weekStart: wStart.toISOString().slice(0, 10),
+        revenue: Math.round(wRev),
+      });
+    }
+
     // AI advisory bullets
     const advisoryBullets: string[] = [];
     if (utilizationPct > 85) advisoryBullets.push(`Fleet utilization at ${utilizationPct}% — consider adding a truck to capture peak demand.`);
@@ -201,6 +215,7 @@ router.get("/dashboard/executive", requireAuth, async (req: any, res) => {
       topDrivers,
       topBrokers,
       advisoryBullets,
+      weeklyRevenue,
     });
   } catch (err) {
     req.log.error({ err }, "GetExecutiveDashboard error");

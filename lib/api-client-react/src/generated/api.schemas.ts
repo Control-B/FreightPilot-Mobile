@@ -924,6 +924,11 @@ export interface TopBroker {
   trustScore: number;
 }
 
+export interface WeeklyRevenuePoint {
+  weekStart: string;
+  revenue: number;
+}
+
 export interface ExecutiveDashboard {
   totalRevenue: number;
   netProfit: number;
@@ -936,6 +941,7 @@ export interface ExecutiveDashboard {
   topDrivers: TopDriver[];
   topBrokers: TopBroker[];
   advisoryBullets: string[];
+  weeklyRevenue: WeeklyRevenuePoint[];
 }
 
 export type ListLoadsParams = {

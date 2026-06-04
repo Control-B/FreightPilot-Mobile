@@ -2132,9 +2132,18 @@ components:
         trustScore:
           type: integer
 
+    WeeklyRevenuePoint:
+      type: object
+      required: [weekStart, revenue]
+      properties:
+        weekStart:
+          type: string
+        revenue:
+          type: number
+
     ExecutiveDashboard:
       type: object
-      required: [totalRevenue, netProfit, profitPerTruck, costPerMile, utilizationPct, revenueGrowthPct, businessHealthScore, topLanes, topDrivers, topBrokers, advisoryBullets]
+      required: [totalRevenue, netProfit, profitPerTruck, costPerMile, utilizationPct, revenueGrowthPct, businessHealthScore, topLanes, topDrivers, topBrokers, advisoryBullets, weeklyRevenue]
       properties:
         totalRevenue:
           type: number
@@ -2166,3 +2175,7 @@ components:
           type: array
           items:
             type: string
+        weeklyRevenue:
+          type: array
+          items:
+            $ref: "#/components/schemas/WeeklyRevenuePoint"

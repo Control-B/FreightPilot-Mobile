@@ -8,6 +8,7 @@
 import type { TopBroker } from './topBroker';
 import type { TopDriver } from './topDriver';
 import type { TopLane } from './topLane';
+import type { WeeklyRevenuePoint } from './weeklyRevenuePoint';
 
 export interface ExecutiveDashboard {
   totalRevenue: number;
@@ -21,4 +22,5 @@ export interface ExecutiveDashboard {
   topDrivers: TopDriver[];
   topBrokers: TopBroker[];
   advisoryBullets: string[];
+  weeklyRevenue: WeeklyRevenuePoint[];
 }

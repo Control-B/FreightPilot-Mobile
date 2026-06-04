@@ -1214,7 +1214,11 @@ export const GetDashboardExecutiveResponse = zod.object({
   "avgRate": zod.number(),
   "trustScore": zod.number()
 })),
-  "advisoryBullets": zod.array(zod.string())
+  "advisoryBullets": zod.array(zod.string()),
+  "weeklyRevenue": zod.array(zod.object({
+  "weekStart": zod.string(),
+  "revenue": zod.number()
+}))
 })
 
 
