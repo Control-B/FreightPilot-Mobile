@@ -18,6 +18,7 @@ import negotiationsRouter from "./negotiations";
 import loadBoardRouter from "./load-board";
 import outreachRouter from "./outreach";
 import automationRouter from "./automation";
+import notificationsRouter from "./notifications";
 
 const router: IRouter = Router();
 
@@ -40,5 +41,6 @@ router.use(negotiationsRouter);
 router.use(loadBoardRouter);
 router.use(outreachRouter);
 router.use(automationRouter);
+router.use(notificationsRouter);
 
 export default router;

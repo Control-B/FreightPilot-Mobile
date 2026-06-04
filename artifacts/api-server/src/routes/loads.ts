@@ -6,6 +6,7 @@ import { getWorkspaceId } from "./workspaces";
 import {
   CreateLoadBody, UpdateLoadBody, UpdateLoadStatusBody, GenerateBrokerMessageBody
 } from "@workspace/api-zod";
+import { triggerNotificationForLoad } from "../lib/notification-service";
 
 const router = Router();
 
@@ -287,6 +288,15 @@ router.patch("/loads/:id/status", requireAuth, async (req: any, res) => {
         description: `Load booked: ${load.originCity}, ${load.originState} → ${load.destinationCity}, ${load.destinationState} at $${load.rate.toLocaleString()}`,
         loadId: load.id,
       });
+      await triggerNotificationForLoad(load.id, workspaceId ?? -1, "booked");
+    }
+
+    if (parsed.data.status === "dispatched") {
+      await triggerNotificationForLoad(load.id, workspaceId ?? -1, "in_transit");
+    }
+
+    if (parsed.data.status === "delivered" || parsed.data.status === "paid") {
+      await triggerNotificationForLoad(load.id, workspaceId ?? -1, "delivered");
     }
 
     const driver = load.driverId

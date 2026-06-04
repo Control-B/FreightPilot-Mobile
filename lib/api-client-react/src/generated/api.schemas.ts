@@ -1299,6 +1299,94 @@ export interface AutomationDryRunResponse {
   matches: AutomationDryRunResponseMatchesItem[];
 }
 
+export type NotificationChannel = typeof NotificationChannel[keyof typeof NotificationChannel];
+
+
+export const NotificationChannel = {
+  sms: 'sms',
+  email: 'email',
+} as const;
+
+export type NotificationTemplateType = typeof NotificationTemplateType[keyof typeof NotificationTemplateType];
+
+
+export const NotificationTemplateType = {
+  booked: 'booked',
+  in_transit: 'in_transit',
+  delivered: 'delivered',
+} as const;
+
+export type NotificationStatus = typeof NotificationStatus[keyof typeof NotificationStatus];
+
+
+export const NotificationStatus = {
+  queued: 'queued',
+  sent: 'sent',
+  confirmed: 'confirmed',
+  issue: 'issue',
+  failed: 'failed',
+} as const;
+
+export interface Notification {
+  id: number;
+  workspaceId: number;
+  loadId: number;
+  driverId: number;
+  channel: NotificationChannel;
+  templateType: NotificationTemplateType;
+  /** @nullable */
+  subject?: string | null;
+  content: string;
+  status: NotificationStatus;
+  token: string;
+  /** @nullable */
+  sentAt?: string | null;
+  /** @nullable */
+  respondedAt?: string | null;
+  /** @nullable */
+  response?: string | null;
+  createdAt: string;
+}
+
+export type NotificationSettingsTemplates = {[key: string]: string};
+
+export interface NotificationSettings {
+  id: number;
+  workspaceId: number;
+  enabledChannels: string[];
+  enabledEvents: string[];
+  templates: NotificationSettingsTemplates;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type NotificationSettingsInputTemplates = {[key: string]: string};
+
+export interface NotificationSettingsInput {
+  enabledChannels?: string[];
+  enabledEvents?: string[];
+  templates?: NotificationSettingsInputTemplates;
+}
+
+export type NotificationConfirmInputResponse = typeof NotificationConfirmInputResponse[keyof typeof NotificationConfirmInputResponse];
+
+
+export const NotificationConfirmInputResponse = {
+  confirmed: 'confirmed',
+  issue: 'issue',
+} as const;
+
+export interface NotificationConfirmInput {
+  response: NotificationConfirmInputResponse;
+}
+
+export interface NotificationConfirmResult {
+  message: string;
+  response: string;
+  /** @nullable */
+  loadId?: number | null;
+}
+
 export type ListLoadsParams = {
 status?: string;
 /**
@@ -1414,5 +1502,20 @@ limit?: number;
  * @nullable
  */
 ruleId?: number | null;
+};
+
+export type ListNotificationsParams = {
+/**
+ * @nullable
+ */
+loadId?: number | null;
+/**
+ * @nullable
+ */
+driverId?: number | null;
+/**
+ * @nullable
+ */
+status?: string | null;
 };
 

@@ -14,3 +14,5 @@ export * from "./outreach_rules";
 export * from "./outreach_attempts";
 export * from "./automation_rules";
 export * from "./automation_events";
+export * from "./notifications";
+export * from "./notification_settings";

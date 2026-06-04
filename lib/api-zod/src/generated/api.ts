@@ -1952,3 +1952,95 @@ export const RunAutomationDryRunResponse = zod.object({
 })
 
 
+/**
+ * @summary List notifications for the workspace
+ */
+export const ListNotificationsQueryParams = zod.object({
+  "loadId": zod.coerce.number().nullish(),
+  "driverId": zod.coerce.number().nullish(),
+  "status": zod.coerce.string().nullish()
+})
+
+export const ListNotificationsResponseItem = zod.object({
+  "id": zod.number(),
+  "workspaceId": zod.number(),
+  "loadId": zod.number(),
+  "driverId": zod.number(),
+  "channel": zod.enum(['sms', 'email']),
+  "templateType": zod.enum(['booked', 'in_transit', 'delivered']),
+  "subject": zod.string().nullish(),
+  "content": zod.string(),
+  "status": zod.enum(['queued', 'sent', 'confirmed', 'issue', 'failed']),
+  "token": zod.string(),
+  "sentAt": zod.string().nullish(),
+  "respondedAt": zod.string().nullish(),
+  "response": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+export const ListNotificationsResponse = zod.array(ListNotificationsResponseItem)
+
+
+/**
+ * @summary Get notification settings for the workspace
+ */
+export const GetNotificationSettingsResponse = zod.object({
+  "id": zod.number(),
+  "workspaceId": zod.number(),
+  "enabledChannels": zod.array(zod.string()),
+  "enabledEvents": zod.array(zod.string()),
+  "templates": zod.record(zod.string(), zod.string()),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+
+
+/**
+ * @summary Update notification settings
+ */
+export const UpdateNotificationSettingsBody = zod.object({
+  "enabledChannels": zod.array(zod.string()).optional(),
+  "enabledEvents": zod.array(zod.string()).optional(),
+  "templates": zod.record(zod.string(), zod.string()).optional()
+})
+
+export const UpdateNotificationSettingsResponse = zod.object({
+  "id": zod.number(),
+  "workspaceId": zod.number(),
+  "enabledChannels": zod.array(zod.string()),
+  "enabledEvents": zod.array(zod.string()),
+  "templates": zod.record(zod.string(), zod.string()),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+
+
+/**
+ * @summary Resend a notification
+ */
+export const ResendNotificationParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const ResendNotificationResponse = zod.object({
+  "message": zod.string()
+})
+
+
+/**
+ * @summary Driver confirms or flags issue (public, no auth)
+ */
+export const ConfirmNotificationParams = zod.object({
+  "token": zod.coerce.string()
+})
+
+export const ConfirmNotificationBody = zod.object({
+  "response": zod.enum(['confirmed', 'issue'])
+})
+
+export const ConfirmNotificationResponse = zod.object({
+  "message": zod.string(),
+  "response": zod.string(),
+  "loadId": zod.number().nullish()
+})
+
+

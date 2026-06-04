@@ -46,6 +46,8 @@ tags:
     description: Broker outreach automation — rules, AI-drafted queue, send/dismiss
   - name: automation
     description: Auto-accept & counter rules engine
+  - name: notifications
+    description: Driver notifications and booking confirmations
 
 paths:
   /healthz:
@@ -1517,6 +1519,111 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/AutomationDryRunResponse"
+
+  # Notifications
+  /notifications:
+    get:
+      operationId: listNotifications
+      tags: [notifications]
+      summary: List notifications for the workspace
+      parameters:
+        - name: loadId
+          in: query
+          schema:
+            type: ["integer", "null"]
+        - name: driverId
+          in: query
+          schema:
+            type: ["integer", "null"]
+        - name: status
+          in: query
+          schema:
+            type: ["string", "null"]
+      responses:
+        "200":
+          description: List of notifications
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Notification"
+
+  /notifications/settings:
+    get:
+      operationId: getNotificationSettings
+      tags: [notifications]
+      summary: Get notification settings for the workspace
+      responses:
+        "200":
+          description: Settings or null
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationSettings"
+    patch:
+      operationId: updateNotificationSettings
+      tags: [notifications]
+      summary: Update notification settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NotificationSettingsInput"
+      responses:
+        "200":
+          description: Updated settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationSettings"
+
+  /notifications/resend/{id}:
+    post:
+      operationId: resendNotification
+      tags: [notifications]
+      summary: Resend a notification
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Resent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /notify/confirm/{token}:
+    post:
+      operationId: confirmNotification
+      tags: [notifications]
+      summary: Driver confirms or flags issue (public, no auth)
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NotificationConfirmInput"
+      responses:
+        "200":
+          description: Response recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationConfirmResult"
+        "404":
+          description: Invalid token
 
 components:
   schemas:
@@ -3187,3 +3294,99 @@ components:
                 enum: [auto_book, auto_counter]
               matchScore:
                 type: ["integer", "null"]
+
+    Notification:
+      type: object
+      required: [id, workspaceId, loadId, driverId, channel, templateType, content, status, token, createdAt]
+      properties:
+        id:
+          type: integer
+        workspaceId:
+          type: integer
+        loadId:
+          type: integer
+        driverId:
+          type: integer
+        channel:
+          type: string
+          enum: [sms, email]
+        templateType:
+          type: string
+          enum: [booked, in_transit, delivered]
+        subject:
+          type: ["string", "null"]
+        content:
+          type: string
+        status:
+          type: string
+          enum: [queued, sent, confirmed, issue, failed]
+        token:
+          type: string
+        sentAt:
+          type: ["string", "null"]
+        respondedAt:
+          type: ["string", "null"]
+        response:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    NotificationSettings:
+      type: object
+      required: [id, workspaceId, enabledChannels, enabledEvents, templates, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        workspaceId:
+          type: integer
+        enabledChannels:
+          type: array
+          items:
+            type: string
+        enabledEvents:
+          type: array
+          items:
+            type: string
+        templates:
+          type: object
+          additionalProperties:
+            type: string
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+
+    NotificationSettingsInput:
+      type: object
+      properties:
+        enabledChannels:
+          type: array
+          items:
+            type: string
+        enabledEvents:
+          type: array
+          items:
+            type: string
+        templates:
+          type: object
+          additionalProperties:
+            type: string
+
+    NotificationConfirmInput:
+      type: object
+      required: [response]
+      properties:
+        response:
+          type: string
+          enum: [confirmed, issue]
+
+    NotificationConfirmResult:
+      type: object
+      required: [message, response]
+      properties:
+        message:
+          type: string
+        response:
+          type: string
+        loadId:
+          type: ["integer", "null"]

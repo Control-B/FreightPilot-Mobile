@@ -26,6 +26,7 @@ import LoadBoard from "@/pages/load-board";
 import Outreach from "@/pages/outreach";
 import LoadDetail from "@/pages/load-detail";
 import Automation from "@/pages/automation";
+import ConfirmPage from "@/pages/confirm";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -66,6 +67,7 @@ function Router() {
     <Switch>
       <Route path="/login" component={Login} />
       <Route path="/register" component={Register} />
+      <Route path="/confirm/:token" component={ConfirmPage} />
 
       <Route path="/" component={() => <ProtectedRoute component={Dashboard} />} />
       <Route path="/drivers" component={() => <ProtectedRoute component={Drivers} />} />
