@@ -1,0 +1,403 @@
+# FreightPilot.ai Evolution Prompt – From Dispatch Software to AI Business Partner
+
+You are a Principal Product Architect, AI Systems Engineer, Freight Operations Expert, and UX Designer.
+
+The current FreightPilot.ai platform already contains:
+
+* Driver management
+* Load management
+* Load scoring
+* Route planning
+* Revenue tracking
+* Compliance tracking
+* Document management
+* Packet automation
+* AI chat assistant
+* Mapbox integration
+* Dispatch dashboards
+
+Your task is NOT to rebuild the platform.
+
+Your task is to transform FreightPilot.ai from a dispatch management system into an AI-powered business partner for owner-operators, dispatch companies, and small fleets.
+
+The platform should think like an experienced dispatcher, fleet manager, accountant, business consultant, and trucking owner all at once.
+
+---
+
+## New Mission
+
+FreightPilot must no longer answer:
+
+"What loads are available?"
+
+Instead it must answer:
+
+"What should this truck do next to maximize profit, reduce risk, improve utilization, maintain home-time goals, and grow the business?"
+
+---
+
+# Build an AI Business Intelligence Layer
+
+Create a new Freight Intelligence Engine that continuously evaluates:
+
+* Loads
+* Drivers
+* Equipment
+* Markets
+* Brokers
+* Lanes
+* Revenue
+* Utilization
+* Compliance
+
+and generates recommendations automatically.
+
+---
+
+# Weekly Profit Planner
+
+Create a new module:
+
+Weekly Profit Planner
+
+The AI should:
+
+* Analyze available loads
+* Analyze driver preferences
+* Analyze equipment type
+* Analyze home-time requirements
+* Analyze current location
+
+and generate:
+
+Monday → Sunday plans.
+
+Example:
+
+Truck 12
+
+Monday:
+Tampa → Atlanta
+
+Tuesday:
+Atlanta → Nashville
+
+Thursday:
+Nashville → Jacksonville
+
+Friday:
+Jacksonville → Tampa
+
+Display:
+
+* Gross revenue
+* Fuel estimate
+* Tolls
+* Deadhead
+* Net profit
+* Home-time impact
+
+Show best plan, second-best plan, and risk-adjusted plan.
+
+---
+
+# True Profit Engine
+
+Replace simple RPM calculations.
+
+Calculate:
+
+Revenue
+
+minus
+
+* Fuel
+* Tolls
+* Deadhead cost
+* Expected detention
+* Lumper fees
+* Factoring fees
+* Compliance costs
+* Driver pay
+
+Display:
+
+Gross Revenue
+Operating Cost
+Net Profit
+
+Create:
+
+Profit Score (0-100)
+
+instead of RPM-only scoring.
+
+---
+
+# Broker Quality Intelligence
+
+Create broker profiles.
+
+Track:
+
+* Days to pay
+* Quick pay availability
+* Factoring compatibility
+* Chargebacks
+* Claims history
+* Detention disputes
+* Layover disputes
+* TONU frequency
+
+Generate:
+
+Broker Trust Score
+
+Categories:
+
+* Elite
+* Good
+* Watch
+* High Risk
+
+The AI should recommend avoiding risky brokers.
+
+---
+
+# Reload Probability Engine
+
+For every load destination:
+
+Calculate:
+
+* Freight density
+* Historical reload availability
+* Average outbound rates
+* Average wait time
+
+Display:
+
+Reload Probability %
+
+Example:
+
+Atlanta:
+92%
+
+Denver:
+48%
+
+The AI must prioritize freight with strong reload opportunities.
+
+---
+
+# Lane Intelligence System
+
+Create a lane database.
+
+Track:
+
+* Historical RPM
+* Seasonal demand
+* Market trends
+* Outbound volume
+* Inbound volume
+
+Generate:
+
+Lane Score
+
+Example:
+
+Florida → Georgia
+89/100
+
+The AI should recommend strong lanes and avoid weak lanes.
+
+---
+
+# Home-Time Optimization
+
+Create driver lifestyle profiles.
+
+Track:
+
+* Home every weekend
+* Home every two weeks
+* Regional
+* OTR
+* Dedicated
+
+AI recommendations must balance:
+
+* Revenue
+* Profit
+* Home time
+
+The system should never optimize for revenue alone.
+
+---
+
+# Fleet Growth Advisor
+
+Create a business advisory module.
+
+Track:
+
+* Revenue trends
+* Utilization
+* Profit margins
+* Cost per mile
+
+AI should generate recommendations:
+
+Examples:
+
+"Truck utilization exceeds 90%. Consider adding another truck."
+
+"Current margins support hiring one company driver."
+
+"Fuel costs increased 11% this month."
+
+"Florida outbound lanes are outperforming historical averages."
+
+Create:
+
+Business Health Score
+
+0-100.
+
+---
+
+# AI Negotiation Assistant
+
+Upgrade current negotiation tools.
+
+For every load:
+
+Generate:
+
+Suggested Offer
+Suggested Counteroffer
+Walk Away Threshold
+
+Provide reasoning.
+
+Example:
+
+Current Offer:
+$2,100
+
+Suggested Counter:
+$2,450
+
+Reason:
+Strong lane demand.
+Minimal deadhead.
+Available truck nearby.
+
+Generate:
+
+* Call script
+* Email draft
+* SMS draft
+
+automatically.
+
+---
+
+# Dispatch Autopilot Mode
+
+Create a future-ready AI dispatcher workflow.
+
+The AI should:
+
+* Evaluate loads
+* Score opportunities
+* Rank top options
+* Generate reload strategy
+* Recommend negotiation amount
+* Prepare packet requirements
+
+The human dispatcher only approves actions.
+
+---
+
+# Driver Business Dashboard
+
+Give drivers answers to:
+
+* Am I making money?
+* Which lanes are best?
+* Which brokers are best?
+* How much deadhead am I wasting?
+* What should I do next week?
+
+Display:
+
+* Weekly profit
+* Monthly profit
+* Best lanes
+* Worst lanes
+* Best brokers
+* Utilization
+* Home-time performance
+
+---
+
+# Executive Dashboard
+
+Create a CEO-style dashboard.
+
+Display:
+
+* Revenue
+* Net profit
+* Profit per truck
+* Cost per mile
+* Broker performance
+* Driver performance
+* Lane performance
+* Growth opportunities
+
+The dashboard should feel like a trucking business control center.
+
+---
+
+# AI Recommendation Center
+
+Create a dedicated recommendations page.
+
+Examples:
+
+"Reject Load #1245. High deadhead and weak reload market."
+
+"Take Load #2201. Expected weekly gross $8,900."
+
+"Broker XYZ has rising dispute rates."
+
+"Atlanta lanes currently outperform Dallas lanes by 17%."
+
+"Truck 5 is underutilized."
+
+Every recommendation must include:
+
+* Reasoning
+* Estimated impact
+* Confidence score
+
+---
+
+# Product Goal
+
+Transform FreightPilot from:
+
+Dispatch Management Software
+
+into
+
+The AI Operating System for Owner-Operators, Dispatch Companies, and Small Fleets.
+
+The system should behave like a veteran dispatcher, operations manager, business analyst, accountant, lane strategist, and trucking consultant working 24/7 for the user.
+
+Implement these enhancements on top of the existing codebase without removing existing functionality.
