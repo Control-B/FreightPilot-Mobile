@@ -6,6 +6,7 @@ import type { AutomationRule, LoadBoardResult } from "@workspace/db";
 import { eq, and, isNotNull, desc, gte, inArray } from "drizzle-orm";
 import { logger } from "./logger";
 import { generateOutreachDraft } from "./outreach-service";
+import { triggerNotificationForLoad } from "./notification-service";
 
 export interface DryRunMatch {
   ruleId: number;
@@ -118,6 +119,8 @@ async function executeRule(rule: AutomationRule, result: LoadBoardResult, worksp
       result: "booked",
       notes: `Auto-booked at $${result.rate.toLocaleString()} (${computeRpm(result.rate, result.loadedMiles).toFixed(2)}/mi)`,
     });
+
+    await triggerNotificationForLoad(newLoad.id, workspaceId, "booked");
 
   } else if (rule.action === "auto_counter") {
     if (rule.dryRun) {

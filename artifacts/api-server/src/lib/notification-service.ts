@@ -11,7 +11,7 @@ import { logger } from "./logger";
 
 const DEFAULT_TEMPLATES: Record<string, string> = {
   booked_sms:
-    "Hi {driverName}, you've been booked on a load: {origin} → {dest} on {pickupDate}. Rate: ${rate} ({ratePerMile}). Broker: {brokerName}. Confirm: {confirmUrl}",
+    "Hi {driverName}, you've been booked: {origin} → {dest} on {pickupDate}. Rate: ${rate} ({ratePerMile}). Broker: {brokerName} {brokerContact}. Confirm: {confirmUrl}",
   booked_email_subject:
     "Load Booking Confirmation — {origin} → {dest}",
   booked_email_body: `Dear {driverName},
@@ -24,6 +24,7 @@ You have been booked on the following load:
   Equipment: {equipmentType}
   Weight:    {weight}
   Broker:    {brokerName}
+  Contact:   {brokerContact}
 
 Please confirm your availability using the link below:
   {confirmUrl}
@@ -125,6 +126,9 @@ export async function triggerNotificationForLoad(
         equipmentType: load.equipmentType.replace(/_/g, " "),
         weight: load.weight ? `${load.weight.toLocaleString()} lbs` : "TBD",
         brokerName: load.brokerName ?? "Unknown Broker",
+        brokerPhone: load.brokerPhone ?? "",
+        brokerEmail: load.brokerEmail ?? "",
+        brokerContact: [load.brokerPhone, load.brokerEmail].filter(Boolean).join(" / ") || "contact dispatcher",
         confirmUrl,
       };
 

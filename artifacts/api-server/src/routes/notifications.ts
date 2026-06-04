@@ -46,10 +46,20 @@ router.get("/notifications", requireAuth, async (req: any, res) => {
   }
 });
 
+const DEFAULT_SETTINGS = {
+  id: 0,
+  workspaceId: 0,
+  enabledChannels: ["sms", "email"],
+  enabledEvents: ["booked"],
+  templates: {},
+  createdAt: new Date().toISOString(),
+  updatedAt: new Date().toISOString(),
+};
+
 router.get("/notifications/settings", requireAuth, async (req: any, res) => {
   try {
     const workspaceId = await getWorkspaceId(req.userId);
-    if (!workspaceId) return res.json(null);
+    if (!workspaceId) return res.json(DEFAULT_SETTINGS);
 
     const [settings] = await db
       .select()
@@ -57,7 +67,7 @@ router.get("/notifications/settings", requireAuth, async (req: any, res) => {
       .where(eq(notificationSettingsTable.workspaceId, workspaceId))
       .limit(1);
 
-    return res.json(settings ?? null);
+    return res.json(settings ?? { ...DEFAULT_SETTINGS, workspaceId });
   } catch (err) {
     req.log.error({ err }, "GetNotificationSettings error");
     return res.status(500).json({ error: "Internal server error" });
