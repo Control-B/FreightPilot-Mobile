@@ -101,6 +101,7 @@ interface RuleFormState {
   brokerBlacklist: string;
   active: boolean;
   dryRun: boolean;
+  driverId: string;
 }
 
 const DEFAULT_FORM: RuleFormState = {
@@ -116,6 +117,7 @@ const DEFAULT_FORM: RuleFormState = {
   brokerBlacklist: "",
   active: true,
   dryRun: false,
+  driverId: "",
 };
 
 function ruleToForm(rule: AutomationRule): RuleFormState {
@@ -132,6 +134,7 @@ function ruleToForm(rule: AutomationRule): RuleFormState {
     brokerBlacklist: rule.brokerBlacklist.join(", "),
     active: rule.active,
     dryRun: rule.dryRun,
+    driverId: rule.driverId != null ? String(rule.driverId) : "",
   };
 }
 
@@ -148,6 +151,7 @@ function RuleBuilderSheet({
   const { toast } = useToast();
   const createMutation = useCreateAutomationRule();
   const updateMutation = useUpdateAutomationRule();
+  const { data: drivers } = useListDrivers();
   const isEditing = Boolean(editingRule);
 
   function invalidateAll() {
@@ -173,6 +177,7 @@ function RuleBuilderSheet({
       brokerBlacklist: parseList(form.brokerBlacklist),
       active: form.active,
       dryRun: form.dryRun,
+      driverId: form.driverId ? Number(form.driverId) : null,
     };
 
     if (isEditing && editingRule) {
@@ -230,6 +235,23 @@ function RuleBuilderSheet({
         </p>
 
         <div className="space-y-5">
+          <div className="space-y-1.5">
+            <Label className="text-xs">Target Driver <span className="text-muted-foreground font-normal">(empty = global — applies to all drivers)</span></Label>
+            <Select value={form.driverId} onValueChange={v => setForm(f => ({ ...f, driverId: v === "_global" ? "" : v }))}>
+              <SelectTrigger className="h-8 text-sm">
+                <SelectValue placeholder="Global (all drivers)" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="_global" className="text-sm text-muted-foreground">Global — all drivers</SelectItem>
+                {drivers?.map(driver => (
+                  <SelectItem key={driver.id} value={String(driver.id)} className="text-sm">
+                    {driver.name} {driver.equipmentType ? `(${driver.equipmentType.replace("_", " ")})` : ""}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
           <div className="space-y-1.5">
             <Label className="text-xs">Rule Name</Label>
             <Input value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} placeholder="e.g. Auto-counter TX → CA dry van" className="h-8 text-sm" />
@@ -366,7 +388,7 @@ function RuleBuilderSheet({
 
 // ── Rule Card ───────────────────────────────────────────────
 
-function RuleCard({ rule }: { rule: AutomationRule }) {
+function RuleCard({ rule, driverName }: { rule: AutomationRule; driverName?: string }) {
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const pauseMutation = usePauseAutomationRule();
@@ -415,6 +437,14 @@ function RuleCard({ rule }: { rule: AutomationRule }) {
             </Badge>
             {rule.dryRun && (
               <Badge variant="secondary" className="text-xs bg-slate-100 text-slate-600">Dry Run</Badge>
+            )}
+            {driverName && (
+              <Badge variant="secondary" className="text-xs bg-indigo-50 text-indigo-700 border border-indigo-200">
+                {driverName}
+              </Badge>
+            )}
+            {!rule.driverId && (
+              <span className="text-xs text-muted-foreground">Global</span>
             )}
             {!rule.active && (
               <Badge variant="secondary" className="text-xs bg-slate-100 text-slate-500">Paused</Badge>
@@ -665,7 +695,10 @@ function DryRunPanel({ rules }: { rules: AutomationRule[] | undefined }) {
 export default function Automation() {
   const { data: rules, isLoading: rulesLoading } = useListAutomationRules();
   const { data: events, isLoading: eventsLoading } = useListAutomationEvents({ limit: 100 });
+  const { data: drivers } = useListDrivers();
   const queryClient = useQueryClient();
+
+  const driverNameById = Object.fromEntries((drivers ?? []).map(d => [d.id, d.name]));
 
   return (
     <div className="space-y-6">
@@ -750,7 +783,11 @@ export default function Automation() {
           )}
 
           {rules?.map(rule => (
-            <RuleCard key={rule.id} rule={rule} />
+            <RuleCard
+              key={rule.id}
+              rule={rule}
+              driverName={rule.driverId != null ? driverNameById[rule.driverId] : undefined}
+            />
           ))}
         </TabsContent>
 

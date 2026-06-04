@@ -3071,6 +3071,8 @@ components:
     UpdateAutomationRule:
       type: object
       properties:
+        driverId:
+          type: ["integer", "null"]
         name:
           type: string
         minRpm:

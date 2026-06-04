@@ -1796,6 +1796,7 @@ export const UpdateAutomationRuleParams = zod.object({
 })
 
 export const UpdateAutomationRuleBody = zod.object({
+  "driverId": zod.number().nullish(),
   "name": zod.string().optional(),
   "minRpm": zod.number().optional(),
   "maxDeadheadMiles": zod.number().nullish(),

@@ -39,11 +39,13 @@ function ruleMatchesResult(rule: AutomationRule, result: LoadBoardResult): boole
   if (rule.originStates.length > 0 && !rule.originStates.includes(result.originState)) return false;
   if (rule.destinationStates.length > 0 && !rule.destinationStates.includes(result.destinationState)) return false;
 
-  if (rule.brokerBlacklist.length > 0 && result.brokerName) {
-    if (rule.brokerBlacklist.some(b => result.brokerName!.toLowerCase().includes(b.toLowerCase()))) return false;
+  if (rule.brokerBlacklist.length > 0) {
+    // If broker name is known and matches blacklist → reject
+    if (result.brokerName && rule.brokerBlacklist.some(b => result.brokerName!.toLowerCase().includes(b.toLowerCase()))) return false;
   }
-  if (rule.brokerWhitelist.length > 0 && result.brokerName) {
-    if (!rule.brokerWhitelist.some(b => result.brokerName!.toLowerCase().includes(b.toLowerCase()))) return false;
+  if (rule.brokerWhitelist.length > 0) {
+    // Whitelist is restrictive: unknown broker name also fails when a whitelist is set
+    if (!result.brokerName || !rule.brokerWhitelist.some(b => result.brokerName!.toLowerCase().includes(b.toLowerCase()))) return false;
   }
 
   return true;

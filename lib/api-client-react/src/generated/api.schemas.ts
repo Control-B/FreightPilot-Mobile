@@ -1204,6 +1204,8 @@ export const UpdateAutomationRuleAction = {
 } as const;
 
 export interface UpdateAutomationRule {
+  /** @nullable */
+  driverId?: number | null;
   name?: string;
   minRpm?: number;
   /** @nullable */
