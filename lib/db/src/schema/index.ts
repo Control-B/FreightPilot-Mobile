@@ -12,3 +12,5 @@ export * from "./load_board_configs";
 export * from "./load_board_results";
 export * from "./outreach_rules";
 export * from "./outreach_attempts";
+export * from "./automation_rules";
+export * from "./automation_events";

@@ -44,6 +44,8 @@ tags:
     description: Load board ingestion and auto-match engine
   - name: outreach
     description: Broker outreach automation — rules, AI-drafted queue, send/dismiss
+  - name: automation
+    description: Auto-accept & counter rules engine
 
 paths:
   /healthz:
@@ -1359,6 +1361,162 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/NegotiationResult"
+
+  # Automation Rules Engine
+  /automation/rules:
+    get:
+      operationId: listAutomationRules
+      tags: [automation]
+      summary: List automation rules
+      responses:
+        "200":
+          description: List of rules
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AutomationRule"
+    post:
+      operationId: createAutomationRule
+      tags: [automation]
+      summary: Create an automation rule
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAutomationRule"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AutomationRule"
+
+  /automation/rules/{id}:
+    patch:
+      operationId: updateAutomationRule
+      tags: [automation]
+      summary: Update an automation rule
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateAutomationRule"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AutomationRule"
+    delete:
+      operationId: deleteAutomationRule
+      tags: [automation]
+      summary: Delete an automation rule
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /automation/rules/{id}/pause:
+    post:
+      operationId: pauseAutomationRule
+      tags: [automation]
+      summary: Pause an automation rule
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Paused
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AutomationRule"
+
+  /automation/rules/{id}/resume:
+    post:
+      operationId: resumeAutomationRule
+      tags: [automation]
+      summary: Resume a paused automation rule
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Resumed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AutomationRule"
+
+  /automation/events:
+    get:
+      operationId: listAutomationEvents
+      tags: [automation]
+      summary: List automation activity events (paginated)
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+        - name: ruleId
+          in: query
+          schema:
+            type: ["integer", "null"]
+      responses:
+        "200":
+          description: List of events
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AutomationEvent"
+
+  /automation/dry-run:
+    post:
+      operationId: runAutomationDryRun
+      tags: [automation]
+      summary: Simulate rule execution against recent load board results
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AutomationDryRunRequest"
+      responses:
+        "200":
+          description: Simulation results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AutomationDryRunResponse"
 
 components:
   schemas:
@@ -2816,3 +2974,214 @@ components:
             $ref: "#/components/schemas/OutreachAttempt"
         stats:
           $ref: "#/components/schemas/OutreachStats"
+
+    # Automation schemas
+    AutomationRule:
+      type: object
+      required: [id, workspaceId, name, action, minRpm, equipmentTypes, originStates, destinationStates, brokerWhitelist, brokerBlacklist, active, dryRun, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        workspaceId:
+          type: integer
+        driverId:
+          type: ["integer", "null"]
+        name:
+          type: string
+        minRpm:
+          type: number
+        maxDeadheadMiles:
+          type: ["number", "null"]
+        equipmentTypes:
+          type: array
+          items:
+            type: string
+        originStates:
+          type: array
+          items:
+            type: string
+        destinationStates:
+          type: array
+          items:
+            type: string
+        brokerWhitelist:
+          type: array
+          items:
+            type: string
+        brokerBlacklist:
+          type: array
+          items:
+            type: string
+        action:
+          type: string
+          enum: [auto_book, auto_counter]
+        counterRpmTarget:
+          type: ["number", "null"]
+        active:
+          type: boolean
+        dryRun:
+          type: boolean
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+
+    CreateAutomationRule:
+      type: object
+      required: [name, action, minRpm]
+      properties:
+        driverId:
+          type: ["integer", "null"]
+        name:
+          type: string
+        minRpm:
+          type: number
+        maxDeadheadMiles:
+          type: ["number", "null"]
+        equipmentTypes:
+          type: array
+          items:
+            type: string
+        originStates:
+          type: array
+          items:
+            type: string
+        destinationStates:
+          type: array
+          items:
+            type: string
+        brokerWhitelist:
+          type: array
+          items:
+            type: string
+        brokerBlacklist:
+          type: array
+          items:
+            type: string
+        action:
+          type: string
+          enum: [auto_book, auto_counter]
+        counterRpmTarget:
+          type: ["number", "null"]
+        active:
+          type: boolean
+        dryRun:
+          type: boolean
+
+    UpdateAutomationRule:
+      type: object
+      properties:
+        name:
+          type: string
+        minRpm:
+          type: number
+        maxDeadheadMiles:
+          type: ["number", "null"]
+        equipmentTypes:
+          type: array
+          items:
+            type: string
+        originStates:
+          type: array
+          items:
+            type: string
+        destinationStates:
+          type: array
+          items:
+            type: string
+        brokerWhitelist:
+          type: array
+          items:
+            type: string
+        brokerBlacklist:
+          type: array
+          items:
+            type: string
+        action:
+          type: string
+          enum: [auto_book, auto_counter]
+        counterRpmTarget:
+          type: ["number", "null"]
+        active:
+          type: boolean
+        dryRun:
+          type: boolean
+
+    AutomationEvent:
+      type: object
+      required: [id, workspaceId, ruleId, ruleName, lane, rate, actionTaken, result, createdAt]
+      properties:
+        id:
+          type: integer
+        workspaceId:
+          type: integer
+        ruleId:
+          type: integer
+        ruleName:
+          type: string
+        loadBoardResultId:
+          type: ["integer", "null"]
+        loadId:
+          type: ["integer", "null"]
+        driverId:
+          type: ["integer", "null"]
+        driverName:
+          type: ["string", "null"]
+        lane:
+          type: string
+        rate:
+          type: number
+        counterRate:
+          type: ["number", "null"]
+        actionTaken:
+          type: string
+          enum: [auto_book, auto_counter, dry_run_book, dry_run_counter]
+        result:
+          type: string
+          enum: [booked, counter_queued, dry_run, skipped]
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    AutomationDryRunRequest:
+      type: object
+      properties:
+        ruleIds:
+          type: array
+          items:
+            type: integer
+        windowHours:
+          type: integer
+
+    AutomationDryRunResponse:
+      type: object
+      required: [totalScanned, matches]
+      properties:
+        totalScanned:
+          type: integer
+        matches:
+          type: array
+          items:
+            type: object
+            required: [ruleId, ruleName, resultId, lane, rate, action]
+            properties:
+              ruleId:
+                type: integer
+              ruleName:
+                type: string
+              resultId:
+                type: integer
+              lane:
+                type: string
+              brokerName:
+                type: ["string", "null"]
+              rate:
+                type: number
+              counterRate:
+                type: ["number", "null"]
+              action:
+                type: string
+                enum: [auto_book, auto_counter]
+              matchScore:
+                type: ["integer", "null"]

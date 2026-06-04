@@ -17,6 +17,7 @@ import profitPlannerRouter from "./profit-planner";
 import negotiationsRouter from "./negotiations";
 import loadBoardRouter from "./load-board";
 import outreachRouter from "./outreach";
+import automationRouter from "./automation";
 
 const router: IRouter = Router();
 
@@ -38,5 +39,6 @@ router.use(profitPlannerRouter);
 router.use(negotiationsRouter);
 router.use(loadBoardRouter);
 router.use(outreachRouter);
+router.use(automationRouter);
 
 export default router;

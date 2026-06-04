@@ -25,6 +25,7 @@ import ProfitPlanner from "@/pages/profit-planner";
 import LoadBoard from "@/pages/load-board";
 import Outreach from "@/pages/outreach";
 import LoadDetail from "@/pages/load-detail";
+import Automation from "@/pages/automation";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -83,6 +84,7 @@ function Router() {
       <Route path="/planner" component={() => <ProtectedRoute component={ProfitPlanner} />} />
       <Route path="/load-board" component={() => <ProtectedRoute component={LoadBoard} />} />
       <Route path="/outreach" component={() => <ProtectedRoute component={Outreach} />} />
+      <Route path="/automation" component={() => <ProtectedRoute component={Automation} />} />
 
       <Route component={() => {
         const { user } = useAuth();

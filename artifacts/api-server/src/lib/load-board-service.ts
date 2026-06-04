@@ -1,5 +1,6 @@
 import { db, loadBoardConfigsTable, loadBoardResultsTable, driversTable } from "@workspace/db";
 import { runOutreachEvaluation } from "./outreach-service";
+import { runAutomationEvaluation } from "./automation-service";
 import { eq, and, lt, inArray } from "drizzle-orm";
 import { logger } from "./logger";
 
@@ -324,6 +325,9 @@ async function runAllDueWorkspaces(): Promise<void> {
       });
       await runOutreachEvaluation(config.workspaceId).catch(err => {
         logger.error({ err, workspaceId: config.workspaceId }, "Outreach evaluation failed");
+      });
+      await runAutomationEvaluation(config.workspaceId).catch(err => {
+        logger.error({ err, workspaceId: config.workspaceId }, "Automation evaluation failed");
       });
     }
   }

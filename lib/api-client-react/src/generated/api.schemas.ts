@@ -1137,6 +1137,166 @@ export interface OutreachQueueResponse {
   stats: OutreachStats;
 }
 
+export type AutomationRuleAction = typeof AutomationRuleAction[keyof typeof AutomationRuleAction];
+
+
+export const AutomationRuleAction = {
+  auto_book: 'auto_book',
+  auto_counter: 'auto_counter',
+} as const;
+
+export interface AutomationRule {
+  id: number;
+  workspaceId: number;
+  /** @nullable */
+  driverId?: number | null;
+  name: string;
+  minRpm: number;
+  /** @nullable */
+  maxDeadheadMiles?: number | null;
+  equipmentTypes: string[];
+  originStates: string[];
+  destinationStates: string[];
+  brokerWhitelist: string[];
+  brokerBlacklist: string[];
+  action: AutomationRuleAction;
+  /** @nullable */
+  counterRpmTarget?: number | null;
+  active: boolean;
+  dryRun: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type CreateAutomationRuleAction = typeof CreateAutomationRuleAction[keyof typeof CreateAutomationRuleAction];
+
+
+export const CreateAutomationRuleAction = {
+  auto_book: 'auto_book',
+  auto_counter: 'auto_counter',
+} as const;
+
+export interface CreateAutomationRule {
+  /** @nullable */
+  driverId?: number | null;
+  name: string;
+  minRpm: number;
+  /** @nullable */
+  maxDeadheadMiles?: number | null;
+  equipmentTypes?: string[];
+  originStates?: string[];
+  destinationStates?: string[];
+  brokerWhitelist?: string[];
+  brokerBlacklist?: string[];
+  action: CreateAutomationRuleAction;
+  /** @nullable */
+  counterRpmTarget?: number | null;
+  active?: boolean;
+  dryRun?: boolean;
+}
+
+export type UpdateAutomationRuleAction = typeof UpdateAutomationRuleAction[keyof typeof UpdateAutomationRuleAction];
+
+
+export const UpdateAutomationRuleAction = {
+  auto_book: 'auto_book',
+  auto_counter: 'auto_counter',
+} as const;
+
+export interface UpdateAutomationRule {
+  name?: string;
+  minRpm?: number;
+  /** @nullable */
+  maxDeadheadMiles?: number | null;
+  equipmentTypes?: string[];
+  originStates?: string[];
+  destinationStates?: string[];
+  brokerWhitelist?: string[];
+  brokerBlacklist?: string[];
+  action?: UpdateAutomationRuleAction;
+  /** @nullable */
+  counterRpmTarget?: number | null;
+  active?: boolean;
+  dryRun?: boolean;
+}
+
+export type AutomationEventActionTaken = typeof AutomationEventActionTaken[keyof typeof AutomationEventActionTaken];
+
+
+export const AutomationEventActionTaken = {
+  auto_book: 'auto_book',
+  auto_counter: 'auto_counter',
+  dry_run_book: 'dry_run_book',
+  dry_run_counter: 'dry_run_counter',
+} as const;
+
+export type AutomationEventResult = typeof AutomationEventResult[keyof typeof AutomationEventResult];
+
+
+export const AutomationEventResult = {
+  booked: 'booked',
+  counter_queued: 'counter_queued',
+  dry_run: 'dry_run',
+  skipped: 'skipped',
+} as const;
+
+export interface AutomationEvent {
+  id: number;
+  workspaceId: number;
+  ruleId: number;
+  ruleName: string;
+  /** @nullable */
+  loadBoardResultId?: number | null;
+  /** @nullable */
+  loadId?: number | null;
+  /** @nullable */
+  driverId?: number | null;
+  /** @nullable */
+  driverName?: string | null;
+  lane: string;
+  rate: number;
+  /** @nullable */
+  counterRate?: number | null;
+  actionTaken: AutomationEventActionTaken;
+  result: AutomationEventResult;
+  /** @nullable */
+  notes?: string | null;
+  createdAt: string;
+}
+
+export interface AutomationDryRunRequest {
+  ruleIds?: number[];
+  windowHours?: number;
+}
+
+export type AutomationDryRunResponseMatchesItemAction = typeof AutomationDryRunResponseMatchesItemAction[keyof typeof AutomationDryRunResponseMatchesItemAction];
+
+
+export const AutomationDryRunResponseMatchesItemAction = {
+  auto_book: 'auto_book',
+  auto_counter: 'auto_counter',
+} as const;
+
+export type AutomationDryRunResponseMatchesItem = {
+  ruleId: number;
+  ruleName: string;
+  resultId: number;
+  lane: string;
+  /** @nullable */
+  brokerName?: string | null;
+  rate: number;
+  /** @nullable */
+  counterRate?: number | null;
+  action: AutomationDryRunResponseMatchesItemAction;
+  /** @nullable */
+  matchScore?: number | null;
+};
+
+export interface AutomationDryRunResponse {
+  totalScanned: number;
+  matches: AutomationDryRunResponseMatchesItem[];
+}
+
 export type ListLoadsParams = {
 status?: string;
 /**
@@ -1244,5 +1404,13 @@ loadId?: number | null;
  */
 loadBoardResultId?: number | null;
 status?: string;
+};
+
+export type ListAutomationEventsParams = {
+limit?: number;
+/**
+ * @nullable
+ */
+ruleId?: number | null;
 };
 

@@ -18,7 +18,7 @@ function getLaneContext(originState: string, destState: string): string {
   return LANE_CONTEXT[`${originState}→${destState}`] ?? "active freight market with available capacity";
 }
 
-function generateOutreachDraft(result: {
+export function generateOutreachDraft(result: {
   originCity: string; originState: string;
   destinationCity: string; destinationState: string;
   rate: number; loadedMiles: number | null;

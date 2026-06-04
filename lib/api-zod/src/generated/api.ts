@@ -1743,3 +1743,211 @@ export const NegotiateLoadResponse = zod.object({
 })
 
 
+/**
+ * @summary List automation rules
+ */
+export const ListAutomationRulesResponseItem = zod.object({
+  "id": zod.number(),
+  "workspaceId": zod.number(),
+  "driverId": zod.number().nullish(),
+  "name": zod.string(),
+  "minRpm": zod.number(),
+  "maxDeadheadMiles": zod.number().nullish(),
+  "equipmentTypes": zod.array(zod.string()),
+  "originStates": zod.array(zod.string()),
+  "destinationStates": zod.array(zod.string()),
+  "brokerWhitelist": zod.array(zod.string()),
+  "brokerBlacklist": zod.array(zod.string()),
+  "action": zod.enum(['auto_book', 'auto_counter']),
+  "counterRpmTarget": zod.number().nullish(),
+  "active": zod.boolean(),
+  "dryRun": zod.boolean(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+export const ListAutomationRulesResponse = zod.array(ListAutomationRulesResponseItem)
+
+
+/**
+ * @summary Create an automation rule
+ */
+export const CreateAutomationRuleBody = zod.object({
+  "driverId": zod.number().nullish(),
+  "name": zod.string(),
+  "minRpm": zod.number(),
+  "maxDeadheadMiles": zod.number().nullish(),
+  "equipmentTypes": zod.array(zod.string()).optional(),
+  "originStates": zod.array(zod.string()).optional(),
+  "destinationStates": zod.array(zod.string()).optional(),
+  "brokerWhitelist": zod.array(zod.string()).optional(),
+  "brokerBlacklist": zod.array(zod.string()).optional(),
+  "action": zod.enum(['auto_book', 'auto_counter']),
+  "counterRpmTarget": zod.number().nullish(),
+  "active": zod.boolean().optional(),
+  "dryRun": zod.boolean().optional()
+})
+
+
+/**
+ * @summary Update an automation rule
+ */
+export const UpdateAutomationRuleParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdateAutomationRuleBody = zod.object({
+  "name": zod.string().optional(),
+  "minRpm": zod.number().optional(),
+  "maxDeadheadMiles": zod.number().nullish(),
+  "equipmentTypes": zod.array(zod.string()).optional(),
+  "originStates": zod.array(zod.string()).optional(),
+  "destinationStates": zod.array(zod.string()).optional(),
+  "brokerWhitelist": zod.array(zod.string()).optional(),
+  "brokerBlacklist": zod.array(zod.string()).optional(),
+  "action": zod.enum(['auto_book', 'auto_counter']).optional(),
+  "counterRpmTarget": zod.number().nullish(),
+  "active": zod.boolean().optional(),
+  "dryRun": zod.boolean().optional()
+})
+
+export const UpdateAutomationRuleResponse = zod.object({
+  "id": zod.number(),
+  "workspaceId": zod.number(),
+  "driverId": zod.number().nullish(),
+  "name": zod.string(),
+  "minRpm": zod.number(),
+  "maxDeadheadMiles": zod.number().nullish(),
+  "equipmentTypes": zod.array(zod.string()),
+  "originStates": zod.array(zod.string()),
+  "destinationStates": zod.array(zod.string()),
+  "brokerWhitelist": zod.array(zod.string()),
+  "brokerBlacklist": zod.array(zod.string()),
+  "action": zod.enum(['auto_book', 'auto_counter']),
+  "counterRpmTarget": zod.number().nullish(),
+  "active": zod.boolean(),
+  "dryRun": zod.boolean(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+
+
+/**
+ * @summary Delete an automation rule
+ */
+export const DeleteAutomationRuleParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const DeleteAutomationRuleResponse = zod.object({
+  "message": zod.string()
+})
+
+
+/**
+ * @summary Pause an automation rule
+ */
+export const PauseAutomationRuleParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const PauseAutomationRuleResponse = zod.object({
+  "id": zod.number(),
+  "workspaceId": zod.number(),
+  "driverId": zod.number().nullish(),
+  "name": zod.string(),
+  "minRpm": zod.number(),
+  "maxDeadheadMiles": zod.number().nullish(),
+  "equipmentTypes": zod.array(zod.string()),
+  "originStates": zod.array(zod.string()),
+  "destinationStates": zod.array(zod.string()),
+  "brokerWhitelist": zod.array(zod.string()),
+  "brokerBlacklist": zod.array(zod.string()),
+  "action": zod.enum(['auto_book', 'auto_counter']),
+  "counterRpmTarget": zod.number().nullish(),
+  "active": zod.boolean(),
+  "dryRun": zod.boolean(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+
+
+/**
+ * @summary Resume a paused automation rule
+ */
+export const ResumeAutomationRuleParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const ResumeAutomationRuleResponse = zod.object({
+  "id": zod.number(),
+  "workspaceId": zod.number(),
+  "driverId": zod.number().nullish(),
+  "name": zod.string(),
+  "minRpm": zod.number(),
+  "maxDeadheadMiles": zod.number().nullish(),
+  "equipmentTypes": zod.array(zod.string()),
+  "originStates": zod.array(zod.string()),
+  "destinationStates": zod.array(zod.string()),
+  "brokerWhitelist": zod.array(zod.string()),
+  "brokerBlacklist": zod.array(zod.string()),
+  "action": zod.enum(['auto_book', 'auto_counter']),
+  "counterRpmTarget": zod.number().nullish(),
+  "active": zod.boolean(),
+  "dryRun": zod.boolean(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+
+
+/**
+ * @summary List automation activity events (paginated)
+ */
+export const ListAutomationEventsQueryParams = zod.object({
+  "limit": zod.coerce.number().optional(),
+  "ruleId": zod.coerce.number().nullish()
+})
+
+export const ListAutomationEventsResponseItem = zod.object({
+  "id": zod.number(),
+  "workspaceId": zod.number(),
+  "ruleId": zod.number(),
+  "ruleName": zod.string(),
+  "loadBoardResultId": zod.number().nullish(),
+  "loadId": zod.number().nullish(),
+  "driverId": zod.number().nullish(),
+  "driverName": zod.string().nullish(),
+  "lane": zod.string(),
+  "rate": zod.number(),
+  "counterRate": zod.number().nullish(),
+  "actionTaken": zod.enum(['auto_book', 'auto_counter', 'dry_run_book', 'dry_run_counter']),
+  "result": zod.enum(['booked', 'counter_queued', 'dry_run', 'skipped']),
+  "notes": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+export const ListAutomationEventsResponse = zod.array(ListAutomationEventsResponseItem)
+
+
+/**
+ * @summary Simulate rule execution against recent load board results
+ */
+export const RunAutomationDryRunBody = zod.object({
+  "ruleIds": zod.array(zod.number()).optional(),
+  "windowHours": zod.number().optional()
+})
+
+export const RunAutomationDryRunResponse = zod.object({
+  "totalScanned": zod.number(),
+  "matches": zod.array(zod.object({
+  "ruleId": zod.number(),
+  "ruleName": zod.string(),
+  "resultId": zod.number(),
+  "lane": zod.string(),
+  "brokerName": zod.string().nullish(),
+  "rate": zod.number(),
+  "counterRate": zod.number().nullish(),
+  "action": zod.enum(['auto_book', 'auto_counter']),
+  "matchScore": zod.number().nullish()
+}))
+})
+
+

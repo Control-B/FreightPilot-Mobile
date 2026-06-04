@@ -25,6 +25,10 @@ import type {
   AiMessage,
   AiReply,
   AuthResponse,
+  AutomationDryRunRequest,
+  AutomationDryRunResponse,
+  AutomationEvent,
+  AutomationRule,
   BrokerMessageRequest,
   BrokerMessageResponse,
   BrokerPacket,
@@ -33,6 +37,7 @@ import type {
   ComplianceItem,
   ComplianceItemUpdate,
   ComplianceSummary,
+  CreateAutomationRule,
   DashboardSummary,
   Document,
   DocumentInput,
@@ -47,6 +52,7 @@ import type {
   HealthStatus,
   InviteInput,
   ListAiMessagesParams,
+  ListAutomationEventsParams,
   ListComplianceItemsParams,
   ListDocumentsParams,
   ListLoadBoardResultsParams,
@@ -83,6 +89,7 @@ import type {
   RevenueSummary,
   Route,
   RouteCalculateInput,
+  UpdateAutomationRule,
   UpdateOutreachAttempt,
   User,
   WeeklyRevenue,
@@ -5201,5 +5208,590 @@ export const useNegotiateLoad = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getNegotiateLoadMutationOptions(options));
+    }
+
+export const getListAutomationRulesUrl = () => {
+
+
+
+
+  return `/api/automation/rules`
+}
+
+/**
+ * @summary List automation rules
+ */
+export const listAutomationRules = async ( options?: RequestInit): Promise<AutomationRule[]> => {
+
+  return customFetch<AutomationRule[]>(getListAutomationRulesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListAutomationRulesQueryKey = () => {
+    return [
+    `/api/automation/rules`
+    ] as const;
+    }
+
+
+export const getListAutomationRulesQueryOptions = <TData = Awaited<ReturnType<typeof listAutomationRules>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAutomationRules>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListAutomationRulesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAutomationRules>>> = ({ signal }) => listAutomationRules({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listAutomationRules>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListAutomationRulesQueryResult = NonNullable<Awaited<ReturnType<typeof listAutomationRules>>>
+export type ListAutomationRulesQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List automation rules
+ */
+
+export function useListAutomationRules<TData = Awaited<ReturnType<typeof listAutomationRules>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAutomationRules>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListAutomationRulesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getCreateAutomationRuleUrl = () => {
+
+
+
+
+  return `/api/automation/rules`
+}
+
+/**
+ * @summary Create an automation rule
+ */
+export const createAutomationRule = async (createAutomationRule: CreateAutomationRule, options?: RequestInit): Promise<AutomationRule> => {
+
+  return customFetch<AutomationRule>(getCreateAutomationRuleUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      createAutomationRule,)
+  }
+);}
+
+
+
+
+export const getCreateAutomationRuleMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAutomationRule>>, TError,{data: BodyType<CreateAutomationRule>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createAutomationRule>>, TError,{data: BodyType<CreateAutomationRule>}, TContext> => {
+
+const mutationKey = ['createAutomationRule'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createAutomationRule>>, {data: BodyType<CreateAutomationRule>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createAutomationRule(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateAutomationRuleMutationResult = NonNullable<Awaited<ReturnType<typeof createAutomationRule>>>
+    export type CreateAutomationRuleMutationBody = BodyType<CreateAutomationRule>
+    export type CreateAutomationRuleMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Create an automation rule
+ */
+export const useCreateAutomationRule = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAutomationRule>>, TError,{data: BodyType<CreateAutomationRule>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createAutomationRule>>,
+        TError,
+        {data: BodyType<CreateAutomationRule>},
+        TContext
+      > => {
+      return useMutation(getCreateAutomationRuleMutationOptions(options));
+    }
+
+export const getUpdateAutomationRuleUrl = (id: number,) => {
+
+
+
+
+  return `/api/automation/rules/${id}`
+}
+
+/**
+ * @summary Update an automation rule
+ */
+export const updateAutomationRule = async (id: number,
+    updateAutomationRule: UpdateAutomationRule, options?: RequestInit): Promise<AutomationRule> => {
+
+  return customFetch<AutomationRule>(getUpdateAutomationRuleUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      updateAutomationRule,)
+  }
+);}
+
+
+
+
+export const getUpdateAutomationRuleMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAutomationRule>>, TError,{id: number;data: BodyType<UpdateAutomationRule>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateAutomationRule>>, TError,{id: number;data: BodyType<UpdateAutomationRule>}, TContext> => {
+
+const mutationKey = ['updateAutomationRule'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateAutomationRule>>, {id: number;data: BodyType<UpdateAutomationRule>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateAutomationRule(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateAutomationRuleMutationResult = NonNullable<Awaited<ReturnType<typeof updateAutomationRule>>>
+    export type UpdateAutomationRuleMutationBody = BodyType<UpdateAutomationRule>
+    export type UpdateAutomationRuleMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Update an automation rule
+ */
+export const useUpdateAutomationRule = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAutomationRule>>, TError,{id: number;data: BodyType<UpdateAutomationRule>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateAutomationRule>>,
+        TError,
+        {id: number;data: BodyType<UpdateAutomationRule>},
+        TContext
+      > => {
+      return useMutation(getUpdateAutomationRuleMutationOptions(options));
+    }
+
+export const getDeleteAutomationRuleUrl = (id: number,) => {
+
+
+
+
+  return `/api/automation/rules/${id}`
+}
+
+/**
+ * @summary Delete an automation rule
+ */
+export const deleteAutomationRule = async (id: number, options?: RequestInit): Promise<MessageResponse> => {
+
+  return customFetch<MessageResponse>(getDeleteAutomationRuleUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeleteAutomationRuleMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAutomationRule>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteAutomationRule>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['deleteAutomationRule'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteAutomationRule>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteAutomationRule(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteAutomationRuleMutationResult = NonNullable<Awaited<ReturnType<typeof deleteAutomationRule>>>
+
+    export type DeleteAutomationRuleMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Delete an automation rule
+ */
+export const useDeleteAutomationRule = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAutomationRule>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteAutomationRule>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getDeleteAutomationRuleMutationOptions(options));
+    }
+
+export const getPauseAutomationRuleUrl = (id: number,) => {
+
+
+
+
+  return `/api/automation/rules/${id}/pause`
+}
+
+/**
+ * @summary Pause an automation rule
+ */
+export const pauseAutomationRule = async (id: number, options?: RequestInit): Promise<AutomationRule> => {
+
+  return customFetch<AutomationRule>(getPauseAutomationRuleUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+export const getPauseAutomationRuleMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof pauseAutomationRule>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof pauseAutomationRule>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['pauseAutomationRule'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof pauseAutomationRule>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  pauseAutomationRule(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PauseAutomationRuleMutationResult = NonNullable<Awaited<ReturnType<typeof pauseAutomationRule>>>
+
+    export type PauseAutomationRuleMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Pause an automation rule
+ */
+export const usePauseAutomationRule = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof pauseAutomationRule>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof pauseAutomationRule>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getPauseAutomationRuleMutationOptions(options));
+    }
+
+export const getResumeAutomationRuleUrl = (id: number,) => {
+
+
+
+
+  return `/api/automation/rules/${id}/resume`
+}
+
+/**
+ * @summary Resume a paused automation rule
+ */
+export const resumeAutomationRule = async (id: number, options?: RequestInit): Promise<AutomationRule> => {
+
+  return customFetch<AutomationRule>(getResumeAutomationRuleUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+export const getResumeAutomationRuleMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resumeAutomationRule>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof resumeAutomationRule>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['resumeAutomationRule'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof resumeAutomationRule>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  resumeAutomationRule(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ResumeAutomationRuleMutationResult = NonNullable<Awaited<ReturnType<typeof resumeAutomationRule>>>
+
+    export type ResumeAutomationRuleMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Resume a paused automation rule
+ */
+export const useResumeAutomationRule = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resumeAutomationRule>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof resumeAutomationRule>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getResumeAutomationRuleMutationOptions(options));
+    }
+
+export const getListAutomationEventsUrl = (params?: ListAutomationEventsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/automation/events?${stringifiedParams}` : `/api/automation/events`
+}
+
+/**
+ * @summary List automation activity events (paginated)
+ */
+export const listAutomationEvents = async (params?: ListAutomationEventsParams, options?: RequestInit): Promise<AutomationEvent[]> => {
+
+  return customFetch<AutomationEvent[]>(getListAutomationEventsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListAutomationEventsQueryKey = (params?: ListAutomationEventsParams,) => {
+    return [
+    `/api/automation/events`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListAutomationEventsQueryOptions = <TData = Awaited<ReturnType<typeof listAutomationEvents>>, TError = ErrorType<unknown>>(params?: ListAutomationEventsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAutomationEvents>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListAutomationEventsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAutomationEvents>>> = ({ signal }) => listAutomationEvents(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listAutomationEvents>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListAutomationEventsQueryResult = NonNullable<Awaited<ReturnType<typeof listAutomationEvents>>>
+export type ListAutomationEventsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List automation activity events (paginated)
+ */
+
+export function useListAutomationEvents<TData = Awaited<ReturnType<typeof listAutomationEvents>>, TError = ErrorType<unknown>>(
+ params?: ListAutomationEventsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAutomationEvents>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListAutomationEventsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getRunAutomationDryRunUrl = () => {
+
+
+
+
+  return `/api/automation/dry-run`
+}
+
+/**
+ * @summary Simulate rule execution against recent load board results
+ */
+export const runAutomationDryRun = async (automationDryRunRequest: AutomationDryRunRequest, options?: RequestInit): Promise<AutomationDryRunResponse> => {
+
+  return customFetch<AutomationDryRunResponse>(getRunAutomationDryRunUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      automationDryRunRequest,)
+  }
+);}
+
+
+
+
+export const getRunAutomationDryRunMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof runAutomationDryRun>>, TError,{data: BodyType<AutomationDryRunRequest>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof runAutomationDryRun>>, TError,{data: BodyType<AutomationDryRunRequest>}, TContext> => {
+
+const mutationKey = ['runAutomationDryRun'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof runAutomationDryRun>>, {data: BodyType<AutomationDryRunRequest>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  runAutomationDryRun(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RunAutomationDryRunMutationResult = NonNullable<Awaited<ReturnType<typeof runAutomationDryRun>>>
+    export type RunAutomationDryRunMutationBody = BodyType<AutomationDryRunRequest>
+    export type RunAutomationDryRunMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Simulate rule execution against recent load board results
+ */
+export const useRunAutomationDryRun = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof runAutomationDryRun>>, TError,{data: BodyType<AutomationDryRunRequest>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof runAutomationDryRun>>,
+        TError,
+        {data: BodyType<AutomationDryRunRequest>},
+        TContext
+      > => {
+      return useMutation(getRunAutomationDryRunMutationOptions(options));
     }
 
