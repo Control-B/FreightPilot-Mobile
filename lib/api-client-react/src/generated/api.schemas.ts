@@ -1419,9 +1419,20 @@ export interface ActivityEvent {
   /** @nullable */
   driverId?: number | null;
   /** @nullable */
+  ruleId?: number | null;
+  /** @nullable */
   lane?: string | null;
   result: string;
   createdAt: string;
+}
+
+export interface LoadBoardHealth {
+  status: string;
+  /** @nullable */
+  lastRunAt?: string | null;
+  loadsFoundLastRun: number;
+  highScoreMatchesLastRun: number;
+  totalResultsIngested: number;
 }
 
 export interface AutomationHealth {
@@ -1434,6 +1445,7 @@ export interface AutomationHealth {
   /** @nullable */
   lastOutreach?: string | null;
   automationPaused: boolean;
+  loadBoard?: LoadBoardHealth;
 }
 
 export interface DayStats {

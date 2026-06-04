@@ -7,8 +7,10 @@ import {
   notificationsTable,
   loadsTable,
   revenueRecordsTable,
+  loadBoardConfigsTable,
+  loadBoardResultsTable,
 } from "@workspace/db";
-import { eq, desc, gte, lt, and } from "drizzle-orm";
+import { eq, desc, and, count as sqlCount } from "drizzle-orm";
 import { requireAuth } from "./auth";
 import { getWorkspaceId } from "./workspaces";
 
@@ -28,7 +30,7 @@ router.get("/command-center/summary", requireAuth, async (req: any, res) => {
     const yesterdayStart = new Date(todayStart.getTime() - 86400000);
     const sevenDaysAgo = new Date(now.getTime() - 7 * 86400000);
 
-    const [rules, events, outreach, notifications, loads, revenue] = await Promise.all([
+    const [rules, events, outreach, notifications, loads, revenue, lbConfigRows, lbCountRows] = await Promise.all([
       db.select().from(automationRulesTable).where(eq(automationRulesTable.workspaceId, workspaceId)),
       db.select().from(automationEventsTable)
         .where(eq(automationEventsTable.workspaceId, workspaceId))
@@ -38,7 +40,11 @@ router.get("/command-center/summary", requireAuth, async (req: any, res) => {
       db.select().from(notificationsTable).where(eq(notificationsTable.workspaceId, workspaceId)),
       db.select().from(loadsTable).where(eq(loadsTable.workspaceId, workspaceId)),
       db.select().from(revenueRecordsTable).where(eq(revenueRecordsTable.workspaceId, workspaceId)),
+      db.select().from(loadBoardConfigsTable).where(eq(loadBoardConfigsTable.workspaceId, workspaceId)).limit(1),
+      db.select({ count: sqlCount() }).from(loadBoardResultsTable).where(eq(loadBoardResultsTable.workspaceId, workspaceId)),
     ]);
+    const lbConfig = lbConfigRows[0] ?? null;
+    const lbTotalResults = lbCountRows[0]?.count ?? 0;
 
     // KPIs — today only
     const autoBookedToday = events.filter(
@@ -61,6 +67,7 @@ router.get("/command-center/summary", requireAuth, async (req: any, res) => {
         description: `${e.ruleName} → ${e.lane} · $${Math.round(e.rate).toLocaleString()}`,
         loadId: e.loadId ?? null,
         driverId: e.driverId ?? null,
+        ruleId: e.ruleId ?? null,
         lane: e.lane,
         result: e.result,
         createdAt: e.createdAt.toISOString(),
@@ -72,6 +79,7 @@ router.get("/command-center/summary", requireAuth, async (req: any, res) => {
         description: `${o.brokerName ?? "Broker"} · ${o.lane} · $${Math.round(o.counterRate).toLocaleString()}`,
         loadId: o.loadId ?? null,
         driverId: null,
+        ruleId: o.ruleId ?? null,
         lane: o.lane,
         result: o.status,
         createdAt: (o.sentAt as Date).toISOString(),
@@ -83,6 +91,7 @@ router.get("/command-center/summary", requireAuth, async (req: any, res) => {
         description: `Driver ID ${n.driverId} · ${n.templateType} · Load #${n.loadId}`,
         loadId: n.loadId,
         driverId: n.driverId,
+        ruleId: null,
         lane: null,
         result: n.response ?? n.status,
         createdAt: (n.sentAt as Date).toISOString(),
@@ -99,6 +108,14 @@ router.get("/command-center/summary", requireAuth, async (req: any, res) => {
     const lastEvent = events[0];
     const lastOutreachSent = outreach.filter(o => o.sentAt).sort((a, b) => new Date(b.sentAt!).getTime() - new Date(a.sentAt!).getTime())[0];
     const automationPaused = rulesTotal > 0 && rulesActive === 0;
+
+    // Load board health (real telemetry from loadBoardConfigsTable)
+    const lbStatus = lbConfig
+      ? (lbConfig.active ? "active" : "paused")
+      : "not_configured";
+    const lbLastRunAt = lbConfig?.lastRunAt ? (lbConfig.lastRunAt as Date).toISOString() : null;
+    const lbLoadsFoundLastRun = lbConfig?.loadsFoundLastRun ?? 0;
+    const lbHighScoreMatchesLastRun = lbConfig?.highScoreMatchesLastRun ?? 0;
 
     // Daily summary
     const buildDayStats = (dayStart: Date, dayEnd: Date) => {
@@ -145,6 +162,13 @@ router.get("/command-center/summary", requireAuth, async (req: any, res) => {
         lastAutomationEvent: lastEvent ? lastEvent.createdAt.toISOString() : null,
         lastOutreach: lastOutreachSent?.sentAt ? (lastOutreachSent.sentAt as Date).toISOString() : null,
         automationPaused,
+        loadBoard: {
+          status: lbStatus,
+          lastRunAt: lbLastRunAt,
+          loadsFoundLastRun: lbLoadsFoundLastRun,
+          highScoreMatchesLastRun: lbHighScoreMatchesLastRun,
+          totalResultsIngested: Number(lbTotalResults),
+        },
       },
       dailySummary: { today, yesterday, weeklyBarChart },
     });
@@ -173,28 +197,36 @@ router.get("/command-center/attention-items", requireAuth, async (req: any, res)
 
     const items: AttentionItem[] = [];
 
-    // Low-score loads (scored but below lowest rule threshold, still actionable status)
+    // Low-score loads: RPM is below the minimum of all active automation rules
     const actionableStatuses = new Set(["found", "offered", "negotiating"]);
-    const minRuleRpm = rules.length > 0 ? Math.min(...rules.map(r => r.minRpm)) : 2.0;
+    const activeRules = rules.filter(r => r.active);
+    const minRuleRpm = activeRules.length > 0 ? Math.min(...activeRules.map(r => r.minRpm)) : null;
+
     for (const load of loads) {
       if (!actionableStatuses.has(load.status)) continue;
-      if (load.score === null || load.score === undefined) continue;
-      if (load.score < 40) {
-        const rpm = load.loadedMiles ? (load.rate / load.loadedMiles) : 0;
-        items.push({
-          id: `low_score_${load.id}`,
-          type: "low_score_load",
-          priority: load.score < 20 ? "high" : "medium",
-          title: `Low-Score Load: ${load.originCity}, ${load.originState} → ${load.destinationCity}, ${load.destinationState}`,
-          description: `Score: ${load.score}/100 · $${Math.round(load.rate).toLocaleString()} · ${rpm > 0 ? `$${rpm.toFixed(2)}/mi` : "no RPM"} · Status: ${load.status}`,
-          loadId: load.id,
-          driverId: load.driverId ?? null,
-          driverName: null,
-          lane: `${load.originState}→${load.destinationState}`,
-          reason: `Load scored ${load.score}/100 — below automation thresholds. Manual review needed.`,
-          createdAt: load.createdAt.toISOString(),
-        });
-      }
+      const rpm = load.loadedMiles && load.loadedMiles > 0 ? load.rate / load.loadedMiles : 0;
+      // Surface loads that fall below all active rule thresholds (rule-based) or are very low-score
+      const belowAllRules = minRuleRpm !== null && rpm > 0 && rpm < minRuleRpm;
+      const veryLowScore = load.score !== null && load.score !== undefined && load.score < 35;
+      if (!belowAllRules && !veryLowScore) continue;
+
+      const priority: "high" | "medium" | "low" = (load.score !== null && load.score !== undefined && load.score < 20) ? "high" : "medium";
+      const reasonParts: string[] = [];
+      if (belowAllRules) reasonParts.push(`RPM $${rpm.toFixed(2)}/mi is below minimum rule threshold ($${minRuleRpm!.toFixed(2)}/mi) — automation won't handle this load`);
+      if (veryLowScore) reasonParts.push(`Score ${load.score}/100 is very low`);
+      items.push({
+        id: `low_score_${load.id}`,
+        type: "low_score_load",
+        priority,
+        title: `Below-Threshold Load: ${load.originCity}, ${load.originState} → ${load.destinationCity}, ${load.destinationState}`,
+        description: `Score: ${load.score ?? "N/A"}/100 · $${Math.round(load.rate).toLocaleString()} · ${rpm > 0 ? `$${rpm.toFixed(2)}/mi` : "no RPM"} · Status: ${load.status}`,
+        loadId: load.id,
+        driverId: load.driverId ?? null,
+        driverName: null,
+        lane: `${load.originState}→${load.destinationState}`,
+        reason: reasonParts.join("; ") + ". Manual review needed.",
+        createdAt: load.createdAt.toISOString(),
+      });
     }
 
     // Stale outreach (sent > 24h ago, no reply)
@@ -278,6 +310,7 @@ interface ActivityEvent {
   description: string;
   loadId: number | null;
   driverId: number | null;
+  ruleId: number | null;
   lane: string | null;
   result: string;
   createdAt: string;

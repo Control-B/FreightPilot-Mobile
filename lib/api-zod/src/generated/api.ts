@@ -2079,6 +2079,7 @@ export const GetCommandCenterSummaryResponse = zod.object({
   "description": zod.string(),
   "loadId": zod.number().nullish(),
   "driverId": zod.number().nullish(),
+  "ruleId": zod.number().nullish(),
   "lane": zod.string().nullish(),
   "result": zod.string(),
   "createdAt": zod.string()
@@ -2090,7 +2091,14 @@ export const GetCommandCenterSummaryResponse = zod.object({
   "notificationsPending": zod.number(),
   "lastAutomationEvent": zod.string().nullish(),
   "lastOutreach": zod.string().nullish(),
-  "automationPaused": zod.boolean()
+  "automationPaused": zod.boolean(),
+  "loadBoard": zod.object({
+  "status": zod.string(),
+  "lastRunAt": zod.string().nullish(),
+  "loadsFoundLastRun": zod.number(),
+  "highScoreMatchesLastRun": zod.number(),
+  "totalResultsIngested": zod.number()
+}).optional()
 }),
   "dailySummary": zod.object({
   "today": zod.object({

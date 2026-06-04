@@ -5,6 +5,7 @@
  * FreightPilot.ai API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { LoadBoardHealth } from './loadBoardHealth';
 
 export interface AutomationHealth {
   rulesActive: number;
@@ -16,4 +17,5 @@ export interface AutomationHealth {
   /** @nullable */
   lastOutreach?: string | null;
   automationPaused: boolean;
+  loadBoard?: LoadBoardHealth;
 }

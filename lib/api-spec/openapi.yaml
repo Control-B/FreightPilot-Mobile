@@ -3487,12 +3487,29 @@ components:
           type: ["integer", "null"]
         driverId:
           type: ["integer", "null"]
+        ruleId:
+          type: ["integer", "null"]
         lane:
           type: ["string", "null"]
         result:
           type: string
         createdAt:
           type: string
+
+    LoadBoardHealth:
+      type: object
+      required: [status, loadsFoundLastRun, highScoreMatchesLastRun, totalResultsIngested]
+      properties:
+        status:
+          type: string
+        lastRunAt:
+          type: ["string", "null"]
+        loadsFoundLastRun:
+          type: integer
+        highScoreMatchesLastRun:
+          type: integer
+        totalResultsIngested:
+          type: integer
 
     AutomationHealth:
       type: object
@@ -3512,6 +3529,8 @@ components:
           type: ["string", "null"]
         automationPaused:
           type: boolean
+        loadBoard:
+          $ref: "#/components/schemas/LoadBoardHealth"
 
     DayStats:
       type: object

@@ -17,6 +17,8 @@ export interface ActivityEvent {
   /** @nullable */
   driverId?: number | null;
   /** @nullable */
+  ruleId?: number | null;
+  /** @nullable */
   lane?: string | null;
   result: string;
   createdAt: string;

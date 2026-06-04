@@ -79,6 +79,7 @@ export * from './load';
 export * from './loadBoardConfig';
 export * from './loadBoardConfigInput';
 export * from './loadBoardConfigInputPollIntervalMinutes';
+export * from './loadBoardHealth';
 export * from './loadBoardPromoteResult';
 export * from './loadBoardRefreshResult';
 export * from './loadBoardResult';
