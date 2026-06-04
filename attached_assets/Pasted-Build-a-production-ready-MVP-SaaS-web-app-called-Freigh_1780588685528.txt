@@ -1,0 +1,268 @@
+Build a production-ready MVP SaaS web app called FreightPilot.ai.
+
+Purpose:
+FreightPilot.ai is an AI-powered independent freight dispatch platform for owner-operators and small fleets. It helps dispatchers find loads, score profitability, suggest reloads, auto-fill broker packets, track revenue, manage compliance documents, and communicate with drivers.
+
+Tech stack:
+- Frontend: Next.js + TypeScript + Tailwind
+- Backend: FastAPI + Python
+- Database: PostgreSQL
+- ORM: SQLAlchemy or SQLModel
+- Auth: email/password auth with role-based access
+- Storage: local file storage for MVP, structured so it can later move to S3/DO Spaces
+- Maps: Mapbox
+- AI: OpenAI-compatible API abstraction
+- Jobs: background task structure ready for Redis/Celery later
+
+Core roles:
+1. Admin
+2. Dispatcher
+3. Driver / Owner-Operator
+
+Build these modules:
+
+1. Authentication + Workspace
+- Sign up / login
+- Create dispatch company workspace
+- Invite drivers
+- Role-based dashboard
+- Multi-tenant data separation by workspace_id
+
+2. Driver Profiles
+Each driver should have:
+- Name
+- Phone
+- Email
+- MC/DOT number
+- Equipment type: dry van, reefer, flatbed, hotshot, box truck
+- Home base city/state
+- Current location
+- Available date/time
+- Preferred lanes
+- Avoided lanes
+- Minimum RPM
+- Max weight
+- Hazmat/tanker/team endorsements
+- Notes
+
+3. Load Management
+Create a load table with:
+- Origin city/state
+- Destination city/state
+- Pickup date/time
+- Delivery date/time
+- Equipment type
+- Weight
+- Rate
+- Loaded miles
+- Deadhead miles
+- Broker name
+- Broker email
+- Broker phone
+- Commodity
+- Appointment type
+- Status: found, offered, negotiating, booked, dispatched, delivered, paid, rejected
+
+Allow manual load entry first. Do not scrape load boards yet. Add clear placeholder integration services for DAT, Truckstop, and 123Loadboard APIs later.
+
+4. Load Scoring Engine
+Create a backend scoring service that calculates:
+- Rate per mile
+- Deadhead penalty
+- Driver preference match
+- Equipment match
+- Pickup feasibility
+- Delivery feasibility
+- Reload potential placeholder
+- Broker reputation placeholder
+- Estimated fuel cost placeholder
+- Final score from 0–100
+
+Show score badges:
+- 85–100: Excellent
+- 70–84: Good
+- 50–69: Weak
+- Under 50: Reject
+
+5. Route + Map View
+Use Mapbox to:
+- Show origin and destination on map
+- Show driver current location
+- Show route line placeholder if API key exists
+- Calculate/display estimated miles placeholder if Mapbox is unavailable
+- Display deadhead distance field
+- Support map/list toggle
+
+6. Reload Suggestion Engine
+Create a page that shows:
+- Current booked load
+- Destination market
+- Delivery time
+- Suggested next load placeholders
+- AI explanation: “why this reload works”
+- Weekly route chain builder:
+  Driver → Load 1 → Load 2 → Load 3
+
+7. Packet Automation
+Create document management for each driver/carrier:
+- W9
+- Certificate of Insurance
+- MC authority
+- DOT authority
+- Notice of assignment
+- Factoring letter
+- Driver license
+- Truck registration
+
+Create broker packet workflow:
+- Upload broker packet PDF
+- Extract simple text from PDF if possible
+- Show fields to auto-fill:
+  company name, MC, DOT, EIN, address, phone, email, insurance info
+- Generate a filled packet summary page
+- Export as PDF placeholder
+- Add e-signature placeholder
+
+8. AI Dispatch Assistant
+Create a chat assistant panel that can:
+- Explain why a load is good or bad
+- Draft broker negotiation messages
+- Draft rate counteroffers
+- Draft driver load offers
+- Summarize weekly revenue
+- Suggest reload strategy
+- Ask clarifying questions when load data is missing
+
+Use a clean abstraction:
+- ai_service.py
+- The app should work even if no API key is present by returning mock AI responses.
+
+9. Broker Communication Tools
+For every load, add buttons:
+- Draft negotiation email
+- Draft counteroffer
+- Draft driver SMS
+- Draft check-call update
+- Draft POD request
+
+Do not send real SMS or email yet. Generate copy inside the app.
+
+10. Revenue Dashboard
+Show:
+- Gross revenue
+- Dispatch fee percentage
+- Dispatch revenue
+- Revenue by driver
+- Revenue by week
+- Average RPM
+- Booked loads
+- Delivered loads
+- Pending payment
+- Best lanes
+
+Include charts using Recharts.
+
+11. Compliance Dashboard
+Track:
+- Expiring insurance
+- Missing W9
+- Missing authority
+- Missing factoring letter
+- Expiring registration
+- Driver document status
+
+Use color-coded status:
+- Complete
+- Missing
+- Expiring soon
+- Expired
+
+12. UI/UX Requirements
+Design style:
+- Modern logistics SaaS
+- Clean dashboard
+- Dark sidebar
+- White content cards
+- Blue/green accent colors
+- Mobile responsive
+- Professional enough to demo to owner-operators
+
+Navigation:
+- Dashboard
+- Drivers
+- Loads
+- Load Scoring
+- Route Planner
+- Reloads
+- Packets
+- Compliance
+- AI Assistant
+- Revenue
+- Settings
+
+13. Data Model
+Create database models for:
+- users
+- workspaces
+- workspace_members
+- drivers
+- loads
+- documents
+- broker_packets
+- ai_messages
+- revenue_records
+- compliance_items
+
+Include migrations or schema initialization.
+
+14. Seed Data
+Create demo data:
+- 1 workspace
+- 3 drivers
+- 8 sample loads
+- 5 sample documents
+- revenue records
+- compliance statuses
+
+15. API Structure
+Create REST endpoints:
+- /auth
+- /workspaces
+- /drivers
+- /loads
+- /loads/{id}/score
+- /routes
+- /reloads
+- /documents
+- /packets
+- /ai/chat
+- /revenue
+- /compliance
+
+16. Important Compliance Rule
+Do not implement unauthorized scraping of DAT, Truckstop, or any load board.
+Create integration placeholder files only:
+- integrations/dat_api.py
+- integrations/truckstop_api.py
+- integrations/loadboard123_api.py
+
+Each should include comments explaining that official APIs or permitted exports must be used.
+
+17. Deployment
+Make the app runnable inside Replit with:
+- Clear README
+- Environment variables example
+- One command to run frontend
+- One command to run backend
+- Database setup instructions
+- Demo login credentials
+
+18. Final Output
+After building, show:
+- Project file structure
+- Setup instructions
+- Demo credentials
+- What is complete
+- What remains as future integrations
+
+Build this as a real working MVP, not just mock screens. Manual load entry is acceptable for MVP, but scoring, dashboard views, document upload, AI mock responses, and revenue calculations must work.

@@ -3,20 +3,44 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: FreightPilot.ai API specification
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication operations
+  - name: workspaces
+    description: Workspace operations
+  - name: drivers
+    description: Driver operations
+  - name: loads
+    description: Load operations
+  - name: routes
+    description: Route operations
+  - name: reloads
+    description: Reload suggestion operations
+  - name: documents
+    description: Document management
+  - name: packets
+    description: Broker packet operations
+  - name: ai
+    description: AI assistant operations
+  - name: revenue
+    description: Revenue dashboard
+  - name: compliance
+    description: Compliance tracking
+  - name: dashboard
+    description: Dashboard summary
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +48,925 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # Auth
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterInput"
+      responses:
+        "201":
+          description: User registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          description: Validation error
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid credentials
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Logout
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Not authenticated
+
+  # Workspaces
+  /workspaces:
+    get:
+      operationId: listWorkspaces
+      tags: [workspaces]
+      summary: List workspaces for current user
+      responses:
+        "200":
+          description: List of workspaces
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Workspace"
+    post:
+      operationId: createWorkspace
+      tags: [workspaces]
+      summary: Create a workspace
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WorkspaceInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Workspace"
+
+  /workspaces/{id}:
+    get:
+      operationId: getWorkspace
+      tags: [workspaces]
+      summary: Get a workspace
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Workspace
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Workspace"
+
+  /workspaces/{id}/invite:
+    post:
+      operationId: inviteToWorkspace
+      tags: [workspaces]
+      summary: Invite a user to workspace
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InviteInput"
+      responses:
+        "200":
+          description: Invited
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /workspaces/{id}/members:
+    get:
+      operationId: listWorkspaceMembers
+      tags: [workspaces]
+      summary: List workspace members
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Members
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WorkspaceMember"
+
+  # Drivers
+  /drivers:
+    get:
+      operationId: listDrivers
+      tags: [drivers]
+      summary: List drivers
+      responses:
+        "200":
+          description: List of drivers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Driver"
+    post:
+      operationId: createDriver
+      tags: [drivers]
+      summary: Create a driver
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DriverInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Driver"
+
+  /drivers/{id}:
+    get:
+      operationId: getDriver
+      tags: [drivers]
+      summary: Get a driver
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Driver
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Driver"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateDriver
+      tags: [drivers]
+      summary: Update a driver
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DriverUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Driver"
+    delete:
+      operationId: deleteDriver
+      tags: [drivers]
+      summary: Delete a driver
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /drivers/{id}/compliance:
+    get:
+      operationId: getDriverCompliance
+      tags: [drivers]
+      summary: Get driver compliance status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Compliance status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DriverComplianceStatus"
+
+  # Loads
+  /loads:
+    get:
+      operationId: listLoads
+      tags: [loads]
+      summary: List loads
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: driverId
+          in: query
+          schema:
+            type: ["integer", "null"]
+      responses:
+        "200":
+          description: List of loads
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Load"
+    post:
+      operationId: createLoad
+      tags: [loads]
+      summary: Create a load
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoadInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Load"
+
+  /loads/{id}:
+    get:
+      operationId: getLoad
+      tags: [loads]
+      summary: Get a load
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Load
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Load"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateLoad
+      tags: [loads]
+      summary: Update a load
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoadUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Load"
+    delete:
+      operationId: deleteLoad
+      tags: [loads]
+      summary: Delete a load
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /loads/{id}/score:
+    get:
+      operationId: scoreLoad
+      tags: [loads]
+      summary: Score a load
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Score result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoadScore"
+
+  /loads/{id}/status:
+    patch:
+      operationId: updateLoadStatus
+      tags: [loads]
+      summary: Update load status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoadStatusUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Load"
+
+  /loads/{id}/broker-messages:
+    post:
+      operationId: generateBrokerMessage
+      tags: [loads]
+      summary: Generate broker communication draft
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BrokerMessageRequest"
+      responses:
+        "200":
+          description: Generated message
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BrokerMessageResponse"
+
+  # Routes
+  /routes:
+    get:
+      operationId: listRoutes
+      tags: [routes]
+      summary: Get route info for loads
+      parameters:
+        - name: loadId
+          in: query
+          schema:
+            type: ["integer", "null"]
+      responses:
+        "200":
+          description: Routes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Route"
+
+  /routes/calculate:
+    post:
+      operationId: calculateRoute
+      tags: [routes]
+      summary: Calculate route between two points
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RouteCalculateInput"
+      responses:
+        "200":
+          description: Calculated route
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Route"
+
+  # Reloads
+  /reloads:
+    get:
+      operationId: listReloadSuggestions
+      tags: [reloads]
+      summary: Get reload suggestions
+      parameters:
+        - name: loadId
+          in: query
+          schema:
+            type: ["integer", "null"]
+        - name: driverId
+          in: query
+          schema:
+            type: ["integer", "null"]
+      responses:
+        "200":
+          description: Reload suggestions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ReloadSuggestion"
+
+  /reloads/chain:
+    get:
+      operationId: getLoadChain
+      tags: [reloads]
+      summary: Get weekly load chain for a driver
+      parameters:
+        - name: driverId
+          in: query
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Load chain
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoadChain"
+
+  # Documents
+  /documents:
+    get:
+      operationId: listDocuments
+      tags: [documents]
+      summary: List documents
+      parameters:
+        - name: driverId
+          in: query
+          schema:
+            type: ["integer", "null"]
+        - name: docType
+          in: query
+          schema:
+            type: ["string", "null"]
+      responses:
+        "200":
+          description: Documents
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Document"
+    post:
+      operationId: createDocument
+      tags: [documents]
+      summary: Create/upload a document record
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DocumentInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Document"
+
+  /documents/{id}:
+    get:
+      operationId: getDocument
+      tags: [documents]
+      summary: Get a document
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Document
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Document"
+    patch:
+      operationId: updateDocument
+      tags: [documents]
+      summary: Update document metadata
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DocumentUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Document"
+    delete:
+      operationId: deleteDocument
+      tags: [documents]
+      summary: Delete a document
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  # Broker Packets
+  /packets:
+    get:
+      operationId: listPackets
+      tags: [packets]
+      summary: List broker packets
+      responses:
+        "200":
+          description: Packets
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BrokerPacket"
+    post:
+      operationId: createPacket
+      tags: [packets]
+      summary: Create broker packet
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BrokerPacketInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BrokerPacket"
+
+  /packets/{id}:
+    get:
+      operationId: getPacket
+      tags: [packets]
+      summary: Get a broker packet
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Packet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BrokerPacket"
+    patch:
+      operationId: updatePacket
+      tags: [packets]
+      summary: Update broker packet
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BrokerPacketUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BrokerPacket"
+
+  # AI Assistant
+  /ai/chat:
+    post:
+      operationId: aiChat
+      tags: [ai]
+      summary: Send a message to the AI assistant
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AiChatInput"
+      responses:
+        "200":
+          description: AI response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiReply"
+
+  /ai/messages:
+    get:
+      operationId: listAiMessages
+      tags: [ai]
+      summary: List AI chat history
+      parameters:
+        - name: sessionId
+          in: query
+          schema:
+            type: ["string", "null"]
+      responses:
+        "200":
+          description: Messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AiMessage"
+
+  # Revenue
+  /revenue:
+    get:
+      operationId: listRevenueRecords
+      tags: [revenue]
+      summary: List revenue records
+      parameters:
+        - name: driverId
+          in: query
+          schema:
+            type: ["integer", "null"]
+        - name: startDate
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: endDate
+          in: query
+          schema:
+            type: ["string", "null"]
+      responses:
+        "200":
+          description: Revenue records
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RevenueRecord"
+
+  /revenue/summary:
+    get:
+      operationId: getRevenueSummary
+      tags: [revenue]
+      summary: Get revenue dashboard summary
+      responses:
+        "200":
+          description: Revenue summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RevenueSummary"
+
+  /revenue/by-driver:
+    get:
+      operationId: getRevenueByDriver
+      tags: [revenue]
+      summary: Revenue breakdown by driver
+      responses:
+        "200":
+          description: Revenue by driver
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DriverRevenue"
+
+  /revenue/by-week:
+    get:
+      operationId: getRevenueByWeek
+      tags: [revenue]
+      summary: Revenue breakdown by week
+      responses:
+        "200":
+          description: Revenue by week
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WeeklyRevenue"
+
+  # Compliance
+  /compliance:
+    get:
+      operationId: listComplianceItems
+      tags: [compliance]
+      summary: List compliance items
+      parameters:
+        - name: driverId
+          in: query
+          schema:
+            type: ["integer", "null"]
+        - name: status
+          in: query
+          schema:
+            type: ["string", "null"]
+      responses:
+        "200":
+          description: Compliance items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ComplianceItem"
+
+  /compliance/summary:
+    get:
+      operationId: getComplianceSummary
+      tags: [compliance]
+      summary: Get compliance dashboard summary
+      responses:
+        "200":
+          description: Compliance summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ComplianceSummary"
+
+  /compliance/{id}:
+    patch:
+      operationId: updateComplianceItem
+      tags: [compliance]
+      summary: Update a compliance item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ComplianceItemUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ComplianceItem"
+
+  # Dashboard summary (wow endpoint)
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get overall dashboard summary
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /dashboard/activity:
+    get:
+      operationId: getDashboardActivity
+      tags: [dashboard]
+      summary: Get recent activity feed
+      responses:
+        "200":
+          description: Recent activity
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityItem"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +977,893 @@ components:
       required:
         - status
 
+    MessageResponse:
+      type: object
+      properties:
+        message:
+          type: string
+      required:
+        - message
+
+    # Auth schemas
+    RegisterInput:
+      type: object
+      required: [email, password, name, role]
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+        name:
+          type: string
+        role:
+          type: string
+          enum: [admin, dispatcher, driver]
+
+    LoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+
+    User:
+      type: object
+      required: [id, email, name, role, createdAt]
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        name:
+          type: string
+        role:
+          type: string
+          enum: [admin, dispatcher, driver]
+        workspaceId:
+          type: ["integer", "null"]
+        createdAt:
+          type: string
+
+    AuthResponse:
+      type: object
+      required: [user, token]
+      properties:
+        user:
+          $ref: "#/components/schemas/User"
+        token:
+          type: string
+
+    # Workspace schemas
+    WorkspaceInput:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+        description:
+          type: ["string", "null"]
+        dispatchFeePercent:
+          type: ["number", "null"]
+
+    Workspace:
+      type: object
+      required: [id, name, ownerId, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: ["string", "null"]
+        dispatchFeePercent:
+          type: ["number", "null"]
+        ownerId:
+          type: integer
+        createdAt:
+          type: string
+
+    InviteInput:
+      type: object
+      required: [email, role]
+      properties:
+        email:
+          type: string
+        role:
+          type: string
+          enum: [dispatcher, driver]
+
+    WorkspaceMember:
+      type: object
+      required: [id, userId, workspaceId, role]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        workspaceId:
+          type: integer
+        role:
+          type: string
+        user:
+          $ref: "#/components/schemas/User"
+
+    # Driver schemas
+    DriverInput:
+      type: object
+      required: [name, phone, email, equipmentType, homeBaseCity, homeBaseState]
+      properties:
+        name:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+        mcNumber:
+          type: ["string", "null"]
+        dotNumber:
+          type: ["string", "null"]
+        equipmentType:
+          type: string
+          enum: [dry_van, reefer, flatbed, hotshot, box_truck]
+        homeBaseCity:
+          type: string
+        homeBaseState:
+          type: string
+        currentLocation:
+          type: ["string", "null"]
+        availableDate:
+          type: ["string", "null"]
+        preferredLanes:
+          type: ["string", "null"]
+        avoidedLanes:
+          type: ["string", "null"]
+        minimumRpm:
+          type: ["number", "null"]
+        maxWeight:
+          type: ["number", "null"]
+        hazmatEndorsement:
+          type: boolean
+        tankerEndorsement:
+          type: boolean
+        teamDriver:
+          type: boolean
+        notes:
+          type: ["string", "null"]
+
+    DriverUpdate:
+      type: object
+      properties:
+        name:
+          type: ["string", "null"]
+        phone:
+          type: ["string", "null"]
+        email:
+          type: ["string", "null"]
+        mcNumber:
+          type: ["string", "null"]
+        dotNumber:
+          type: ["string", "null"]
+        equipmentType:
+          type: ["string", "null"]
+        homeBaseCity:
+          type: ["string", "null"]
+        homeBaseState:
+          type: ["string", "null"]
+        currentLocation:
+          type: ["string", "null"]
+        availableDate:
+          type: ["string", "null"]
+        preferredLanes:
+          type: ["string", "null"]
+        avoidedLanes:
+          type: ["string", "null"]
+        minimumRpm:
+          type: ["number", "null"]
+        maxWeight:
+          type: ["number", "null"]
+        hazmatEndorsement:
+          type: ["boolean", "null"]
+        tankerEndorsement:
+          type: ["boolean", "null"]
+        teamDriver:
+          type: ["boolean", "null"]
+        notes:
+          type: ["string", "null"]
+
+    Driver:
+      type: object
+      required: [id, name, phone, email, equipmentType, homeBaseCity, homeBaseState, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+        mcNumber:
+          type: ["string", "null"]
+        dotNumber:
+          type: ["string", "null"]
+        equipmentType:
+          type: string
+        homeBaseCity:
+          type: string
+        homeBaseState:
+          type: string
+        currentLocation:
+          type: ["string", "null"]
+        availableDate:
+          type: ["string", "null"]
+        preferredLanes:
+          type: ["string", "null"]
+        avoidedLanes:
+          type: ["string", "null"]
+        minimumRpm:
+          type: ["number", "null"]
+        maxWeight:
+          type: ["number", "null"]
+        hazmatEndorsement:
+          type: boolean
+        tankerEndorsement:
+          type: boolean
+        teamDriver:
+          type: boolean
+        notes:
+          type: ["string", "null"]
+        workspaceId:
+          type: integer
+        createdAt:
+          type: string
+
+    DriverComplianceStatus:
+      type: object
+      required: [driverId, overall, items]
+      properties:
+        driverId:
+          type: integer
+        overall:
+          type: string
+          enum: [complete, missing, expiring_soon, expired]
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ComplianceItem"
+
+    # Load schemas
+    LoadInput:
+      type: object
+      required: [originCity, originState, destinationCity, destinationState, pickupDate, equipmentType, rate]
+      properties:
+        originCity:
+          type: string
+        originState:
+          type: string
+        destinationCity:
+          type: string
+        destinationState:
+          type: string
+        pickupDate:
+          type: string
+        deliveryDate:
+          type: ["string", "null"]
+        equipmentType:
+          type: string
+          enum: [dry_van, reefer, flatbed, hotshot, box_truck]
+        weight:
+          type: ["number", "null"]
+        rate:
+          type: number
+        loadedMiles:
+          type: ["number", "null"]
+        deadheadMiles:
+          type: ["number", "null"]
+        brokerName:
+          type: ["string", "null"]
+        brokerEmail:
+          type: ["string", "null"]
+        brokerPhone:
+          type: ["string", "null"]
+        commodity:
+          type: ["string", "null"]
+        appointmentType:
+          type: ["string", "null"]
+        driverId:
+          type: ["integer", "null"]
+        notes:
+          type: ["string", "null"]
+
+    LoadUpdate:
+      type: object
+      properties:
+        originCity:
+          type: ["string", "null"]
+        originState:
+          type: ["string", "null"]
+        destinationCity:
+          type: ["string", "null"]
+        destinationState:
+          type: ["string", "null"]
+        pickupDate:
+          type: ["string", "null"]
+        deliveryDate:
+          type: ["string", "null"]
+        equipmentType:
+          type: ["string", "null"]
+        weight:
+          type: ["number", "null"]
+        rate:
+          type: ["number", "null"]
+        loadedMiles:
+          type: ["number", "null"]
+        deadheadMiles:
+          type: ["number", "null"]
+        brokerName:
+          type: ["string", "null"]
+        brokerEmail:
+          type: ["string", "null"]
+        brokerPhone:
+          type: ["string", "null"]
+        commodity:
+          type: ["string", "null"]
+        appointmentType:
+          type: ["string", "null"]
+        driverId:
+          type: ["integer", "null"]
+        status:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+
+    LoadStatusUpdate:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [found, offered, negotiating, booked, dispatched, delivered, paid, rejected]
+
+    Load:
+      type: object
+      required: [id, originCity, originState, destinationCity, destinationState, pickupDate, equipmentType, rate, status, createdAt]
+      properties:
+        id:
+          type: integer
+        originCity:
+          type: string
+        originState:
+          type: string
+        destinationCity:
+          type: string
+        destinationState:
+          type: string
+        pickupDate:
+          type: string
+        deliveryDate:
+          type: ["string", "null"]
+        equipmentType:
+          type: string
+        weight:
+          type: ["number", "null"]
+        rate:
+          type: number
+        loadedMiles:
+          type: ["number", "null"]
+        deadheadMiles:
+          type: ["number", "null"]
+        brokerName:
+          type: ["string", "null"]
+        brokerEmail:
+          type: ["string", "null"]
+        brokerPhone:
+          type: ["string", "null"]
+        commodity:
+          type: ["string", "null"]
+        appointmentType:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [found, offered, negotiating, booked, dispatched, delivered, paid, rejected]
+        score:
+          type: ["integer", "null"]
+        driverId:
+          type: ["integer", "null"]
+        driver:
+          $ref: "#/components/schemas/Driver"
+        workspaceId:
+          type: integer
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    LoadScore:
+      type: object
+      required: [loadId, totalScore, grade, breakdown]
+      properties:
+        loadId:
+          type: integer
+        totalScore:
+          type: integer
+        grade:
+          type: string
+          enum: [Excellent, Good, Weak, Reject]
+        breakdown:
+          $ref: "#/components/schemas/ScoreBreakdown"
+
+    ScoreBreakdown:
+      type: object
+      required: [ratePerMile, deadheadPenalty, driverMatch, equipmentMatch, pickupFeasibility, deliveryFeasibility]
+      properties:
+        ratePerMile:
+          type: number
+        deadheadPenalty:
+          type: number
+        driverMatch:
+          type: number
+        equipmentMatch:
+          type: number
+        pickupFeasibility:
+          type: number
+        deliveryFeasibility:
+          type: number
+        reloadPotential:
+          type: number
+        brokerReputation:
+          type: number
+        estimatedFuelCost:
+          type: number
+
+    BrokerMessageRequest:
+      type: object
+      required: [messageType]
+      properties:
+        messageType:
+          type: string
+          enum: [negotiation_email, counteroffer, driver_sms, check_call, pod_request]
+
+    BrokerMessageResponse:
+      type: object
+      required: [messageType, subject, content]
+      properties:
+        messageType:
+          type: string
+        subject:
+          type: ["string", "null"]
+        content:
+          type: string
+
+    # Route schemas
+    RouteCalculateInput:
+      type: object
+      required: [originCity, originState, destinationCity, destinationState]
+      properties:
+        originCity:
+          type: string
+        originState:
+          type: string
+        destinationCity:
+          type: string
+        destinationState:
+          type: string
+
+    Route:
+      type: object
+      required: [id, originCity, originState, destinationCity, destinationState, estimatedMiles]
+      properties:
+        id:
+          type: integer
+        loadId:
+          type: ["integer", "null"]
+        originCity:
+          type: string
+        originState:
+          type: string
+        destinationCity:
+          type: string
+        destinationState:
+          type: string
+        estimatedMiles:
+          type: number
+        estimatedDriveTime:
+          type: ["number", "null"]
+        originLat:
+          type: ["number", "null"]
+        originLng:
+          type: ["number", "null"]
+        destLat:
+          type: ["number", "null"]
+        destLng:
+          type: ["number", "null"]
+
+    # Reload schemas
+    ReloadSuggestion:
+      type: object
+      required: [id, currentLoadId, suggestedOriginCity, suggestedOriginState, suggestedDestCity, suggestedDestState, explanation]
+      properties:
+        id:
+          type: integer
+        currentLoadId:
+          type: integer
+        driverId:
+          type: ["integer", "null"]
+        suggestedOriginCity:
+          type: string
+        suggestedOriginState:
+          type: string
+        suggestedDestCity:
+          type: string
+        suggestedDestState:
+          type: string
+        estimatedRate:
+          type: ["number", "null"]
+        explanation:
+          type: string
+
+    LoadChain:
+      type: object
+      required: [driverId, loads]
+      properties:
+        driverId:
+          type: integer
+        loads:
+          type: array
+          items:
+            $ref: "#/components/schemas/Load"
+
+    # Document schemas
+    DocumentInput:
+      type: object
+      required: [driverId, docType, fileName]
+      properties:
+        driverId:
+          type: integer
+        docType:
+          type: string
+          enum: [w9, certificate_of_insurance, mc_authority, dot_authority, notice_of_assignment, factoring_letter, driver_license, truck_registration]
+        fileName:
+          type: string
+        fileUrl:
+          type: ["string", "null"]
+        expirationDate:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+
+    DocumentUpdate:
+      type: object
+      properties:
+        docType:
+          type: ["string", "null"]
+        fileName:
+          type: ["string", "null"]
+        fileUrl:
+          type: ["string", "null"]
+        expirationDate:
+          type: ["string", "null"]
+        status:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+
+    Document:
+      type: object
+      required: [id, driverId, docType, fileName, status, createdAt]
+      properties:
+        id:
+          type: integer
+        driverId:
+          type: integer
+        docType:
+          type: string
+        fileName:
+          type: string
+        fileUrl:
+          type: ["string", "null"]
+        expirationDate:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [complete, missing, expiring_soon, expired]
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    # Broker Packet schemas
+    BrokerPacketInput:
+      type: object
+      required: [driverId, companyName]
+      properties:
+        driverId:
+          type: integer
+        companyName:
+          type: string
+        mcNumber:
+          type: ["string", "null"]
+        dotNumber:
+          type: ["string", "null"]
+        ein:
+          type: ["string", "null"]
+        address:
+          type: ["string", "null"]
+        phone:
+          type: ["string", "null"]
+        email:
+          type: ["string", "null"]
+        insuranceInfo:
+          type: ["string", "null"]
+        brokerName:
+          type: ["string", "null"]
+
+    BrokerPacketUpdate:
+      type: object
+      properties:
+        companyName:
+          type: ["string", "null"]
+        mcNumber:
+          type: ["string", "null"]
+        dotNumber:
+          type: ["string", "null"]
+        ein:
+          type: ["string", "null"]
+        address:
+          type: ["string", "null"]
+        phone:
+          type: ["string", "null"]
+        email:
+          type: ["string", "null"]
+        insuranceInfo:
+          type: ["string", "null"]
+        brokerName:
+          type: ["string", "null"]
+        signedAt:
+          type: ["string", "null"]
+
+    BrokerPacket:
+      type: object
+      required: [id, driverId, companyName, createdAt]
+      properties:
+        id:
+          type: integer
+        driverId:
+          type: integer
+        companyName:
+          type: string
+        mcNumber:
+          type: ["string", "null"]
+        dotNumber:
+          type: ["string", "null"]
+        ein:
+          type: ["string", "null"]
+        address:
+          type: ["string", "null"]
+        phone:
+          type: ["string", "null"]
+        email:
+          type: ["string", "null"]
+        insuranceInfo:
+          type: ["string", "null"]
+        brokerName:
+          type: ["string", "null"]
+        signedAt:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    # AI schemas
+    AiChatInput:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+        sessionId:
+          type: ["string", "null"]
+        context:
+          type: ["string", "null"]
+        loadId:
+          type: ["integer", "null"]
+        driverId:
+          type: ["integer", "null"]
+
+    AiReply:
+      type: object
+      required: [reply, sessionId]
+      properties:
+        reply:
+          type: string
+        sessionId:
+          type: string
+
+    AiMessage:
+      type: object
+      required: [id, role, content, sessionId, createdAt]
+      properties:
+        id:
+          type: integer
+        role:
+          type: string
+          enum: [user, assistant]
+        content:
+          type: string
+        sessionId:
+          type: string
+        loadId:
+          type: ["integer", "null"]
+        driverId:
+          type: ["integer", "null"]
+        createdAt:
+          type: string
+
+    # Revenue schemas
+    RevenueRecord:
+      type: object
+      required: [id, loadId, grossRevenue, dispatchFee, netRevenue, weekEnding, createdAt]
+      properties:
+        id:
+          type: integer
+        loadId:
+          type: integer
+        driverId:
+          type: ["integer", "null"]
+        grossRevenue:
+          type: number
+        dispatchFee:
+          type: number
+        netRevenue:
+          type: number
+        loadedMiles:
+          type: ["number", "null"]
+        ratePerMile:
+          type: ["number", "null"]
+        weekEnding:
+          type: string
+        createdAt:
+          type: string
+
+    RevenueSummary:
+      type: object
+      required: [totalGrossRevenue, totalDispatchRevenue, totalNetRevenue, averageRpm, bookedLoads, deliveredLoads, pendingPayment, bestLane]
+      properties:
+        totalGrossRevenue:
+          type: number
+        totalDispatchRevenue:
+          type: number
+        totalNetRevenue:
+          type: number
+        averageRpm:
+          type: number
+        bookedLoads:
+          type: integer
+        deliveredLoads:
+          type: integer
+        pendingPayment:
+          type: number
+        bestLane:
+          type: ["string", "null"]
+
+    DriverRevenue:
+      type: object
+      required: [driverId, driverName, grossRevenue, dispatchRevenue, loadCount]
+      properties:
+        driverId:
+          type: integer
+        driverName:
+          type: string
+        grossRevenue:
+          type: number
+        dispatchRevenue:
+          type: number
+        loadCount:
+          type: integer
+
+    WeeklyRevenue:
+      type: object
+      required: [weekEnding, grossRevenue, dispatchRevenue, loadCount]
+      properties:
+        weekEnding:
+          type: string
+        grossRevenue:
+          type: number
+        dispatchRevenue:
+          type: number
+        loadCount:
+          type: integer
+
+    # Compliance schemas
+    ComplianceItemUpdate:
+      type: object
+      properties:
+        status:
+          type: ["string", "null"]
+        expirationDate:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+
+    ComplianceItem:
+      type: object
+      required: [id, driverId, itemType, status, createdAt]
+      properties:
+        id:
+          type: integer
+        driverId:
+          type: integer
+        itemType:
+          type: string
+          enum: [insurance, w9, mc_authority, dot_authority, factoring_letter, registration, driver_license]
+        status:
+          type: string
+          enum: [complete, missing, expiring_soon, expired]
+        expirationDate:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    ComplianceSummary:
+      type: object
+      required: [total, complete, missing, expiringSoon, expired, urgentItems]
+      properties:
+        total:
+          type: integer
+        complete:
+          type: integer
+        missing:
+          type: integer
+        expiringSoon:
+          type: integer
+        expired:
+          type: integer
+        urgentItems:
+          type: array
+          items:
+            $ref: "#/components/schemas/ComplianceItem"
+
+    # Dashboard schemas
+    DashboardSummary:
+      type: object
+      required: [activeDrivers, activeLoads, loadsThisWeek, revenueThisWeek, complianceAlerts, pendingLoads, bookedLoads, deliveredLoads]
+      properties:
+        activeDrivers:
+          type: integer
+        activeLoads:
+          type: integer
+        loadsThisWeek:
+          type: integer
+        revenueThisWeek:
+          type: number
+        complianceAlerts:
+          type: integer
+        pendingLoads:
+          type: integer
+        bookedLoads:
+          type: integer
+        deliveredLoads:
+          type: integer
+        avgScore:
+          type: ["number", "null"]
+
+    ActivityItem:
+      type: object
+      required: [id, type, description, createdAt]
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          enum: [load_created, load_booked, load_delivered, driver_added, document_uploaded, compliance_alert]
+        description:
+          type: string
+        loadId:
+          type: ["integer", "null"]
+        driverId:
+          type: ["integer", "null"]
+        createdAt:
+          type: string

@@ -1,0 +1,3 @@
+- [FreightPilot auth token wiring](freightpilot-auth.md) — `setAuthTokenGetter` must be called in `main.tsx`, not in auth context; auth context only manages state.
+- [FreightPilot compliance field names](freightpilot-compliance.md) — compliance items use `itemType` (not `documentType`); auto-seeded 7 items per driver on creation.
+- [FreightPilot load status on create](freightpilot-load-status.md) — `CreateLoadBody` Zod schema excludes `status`; loads always start as "found", use PATCH /loads/:id/status to change.

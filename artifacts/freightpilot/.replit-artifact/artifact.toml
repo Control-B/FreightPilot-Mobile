@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "FreightPilot.ai"
+version = "1.0.0"
+id = "artifacts/freightpilot"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 25015
+
+[services.development]
+run = "pnpm --filter @workspace/freightpilot run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/freightpilot", "run", "build" ]
+publicDir = "artifacts/freightpilot/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25015"
+BASE_PATH = "/"
