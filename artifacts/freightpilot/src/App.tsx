@@ -27,6 +27,7 @@ import Outreach from "@/pages/outreach";
 import LoadDetail from "@/pages/load-detail";
 import Automation from "@/pages/automation";
 import ConfirmPage from "@/pages/confirm";
+import CommandCenter from "@/pages/command-center";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -87,6 +88,7 @@ function Router() {
       <Route path="/load-board" component={() => <ProtectedRoute component={LoadBoard} />} />
       <Route path="/outreach" component={() => <ProtectedRoute component={Outreach} />} />
       <Route path="/automation" component={() => <ProtectedRoute component={Automation} />} />
+      <Route path="/command-center" component={() => <ProtectedRoute component={CommandCenter} />} />
 
       <Route component={() => {
         const { user } = useAuth();

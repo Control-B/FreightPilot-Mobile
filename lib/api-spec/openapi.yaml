@@ -48,6 +48,8 @@ tags:
     description: Auto-accept & counter rules engine
   - name: notifications
     description: Driver notifications and booking confirmations
+  - name: command-center
+    description: Dispatcher command center — activity feed, health, attention items
 
 paths:
   /healthz:
@@ -1501,6 +1503,32 @@ paths:
                 items:
                   $ref: "#/components/schemas/AutomationEvent"
 
+  /automation/pause-all:
+    post:
+      operationId: pauseAllAutomation
+      tags: [automation]
+      summary: Pause all automation rules globally (emergency stop)
+      responses:
+        "200":
+          description: All rules paused
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AutomationPauseResult"
+
+  /automation/resume-all:
+    post:
+      operationId: resumeAllAutomation
+      tags: [automation]
+      summary: Resume all paused automation rules
+      responses:
+        "200":
+          description: All rules resumed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AutomationPauseResult"
+
   /automation/rules/dry-run:
     post:
       operationId: runAutomationDryRun
@@ -1624,6 +1652,35 @@ paths:
                 $ref: "#/components/schemas/NotificationConfirmResult"
         "404":
           description: Invalid token
+
+  # Command Center
+  /command-center/summary:
+    get:
+      operationId: getCommandCenterSummary
+      tags: [command-center]
+      summary: Unified activity feed, automation health, KPIs, and daily summary
+      responses:
+        "200":
+          description: Command center summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommandCenterSummary"
+
+  /command-center/attention-items:
+    get:
+      operationId: getCommandCenterAttentionItems
+      tags: [command-center]
+      summary: Items that need dispatcher attention (low-score loads, stale outreach, driver issues)
+      responses:
+        "200":
+          description: List of attention items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AttentionItem"
 
 components:
   schemas:
@@ -3390,3 +3447,147 @@ components:
           type: string
         loadId:
           type: ["integer", "null"]
+
+    AutomationPauseResult:
+      type: object
+      required: [message, paused]
+      properties:
+        message:
+          type: string
+        paused:
+          type: boolean
+
+    CommandCenterKpis:
+      type: object
+      required: [autoBookedToday, outreachSentToday, confirmationsReceived, timeSavedMinutes]
+      properties:
+        autoBookedToday:
+          type: integer
+        outreachSentToday:
+          type: integer
+        confirmationsReceived:
+          type: integer
+        timeSavedMinutes:
+          type: integer
+
+    ActivityEvent:
+      type: object
+      required: [id, type, title, description, result, createdAt]
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          enum: [auto_book, outreach, notification, load_ingestion]
+        title:
+          type: string
+        description:
+          type: string
+        loadId:
+          type: ["integer", "null"]
+        driverId:
+          type: ["integer", "null"]
+        lane:
+          type: ["string", "null"]
+        result:
+          type: string
+        createdAt:
+          type: string
+
+    AutomationHealth:
+      type: object
+      required: [rulesActive, rulesTotal, outreachQueueDepth, notificationsPending, automationPaused]
+      properties:
+        rulesActive:
+          type: integer
+        rulesTotal:
+          type: integer
+        outreachQueueDepth:
+          type: integer
+        notificationsPending:
+          type: integer
+        lastAutomationEvent:
+          type: ["string", "null"]
+        lastOutreach:
+          type: ["string", "null"]
+        automationPaused:
+          type: boolean
+
+    DayStats:
+      type: object
+      required: [autoHandled, manualHandled, autoRevenue]
+      properties:
+        autoHandled:
+          type: integer
+        manualHandled:
+          type: integer
+        autoRevenue:
+          type: number
+
+    WeeklyBarPoint:
+      type: object
+      required: [date, autoHandled, manualHandled]
+      properties:
+        date:
+          type: string
+        autoHandled:
+          type: integer
+        manualHandled:
+          type: integer
+
+    DailySummary:
+      type: object
+      required: [today, yesterday, weeklyBarChart]
+      properties:
+        today:
+          $ref: "#/components/schemas/DayStats"
+        yesterday:
+          $ref: "#/components/schemas/DayStats"
+        weeklyBarChart:
+          type: array
+          items:
+            $ref: "#/components/schemas/WeeklyBarPoint"
+
+    CommandCenterSummary:
+      type: object
+      required: [kpis, activityFeed, health, dailySummary]
+      properties:
+        kpis:
+          $ref: "#/components/schemas/CommandCenterKpis"
+        activityFeed:
+          type: array
+          items:
+            $ref: "#/components/schemas/ActivityEvent"
+        health:
+          $ref: "#/components/schemas/AutomationHealth"
+        dailySummary:
+          $ref: "#/components/schemas/DailySummary"
+
+    AttentionItem:
+      type: object
+      required: [id, type, priority, title, description, reason, createdAt]
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          enum: [low_score_load, stale_outreach, driver_issue]
+        priority:
+          type: string
+          enum: [high, medium, low]
+        title:
+          type: string
+        description:
+          type: string
+        loadId:
+          type: ["integer", "null"]
+        driverId:
+          type: ["integer", "null"]
+        driverName:
+          type: ["string", "null"]
+        lane:
+          type: ["string", "null"]
+        reason:
+          type: string
+        createdAt:
+          type: string

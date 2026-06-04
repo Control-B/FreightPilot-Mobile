@@ -19,6 +19,7 @@ import loadBoardRouter from "./load-board";
 import outreachRouter from "./outreach";
 import automationRouter from "./automation";
 import notificationsRouter from "./notifications";
+import commandCenterRouter from "./command-center";
 
 const router: IRouter = Router();
 
@@ -42,5 +43,6 @@ router.use(loadBoardRouter);
 router.use(outreachRouter);
 router.use(automationRouter);
 router.use(notificationsRouter);
+router.use(commandCenterRouter);
 
 export default router;

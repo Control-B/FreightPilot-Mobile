@@ -1929,6 +1929,24 @@ export const ListAutomationEventsResponse = zod.array(ListAutomationEventsRespon
 
 
 /**
+ * @summary Pause all automation rules globally (emergency stop)
+ */
+export const PauseAllAutomationResponse = zod.object({
+  "message": zod.string(),
+  "paused": zod.boolean()
+})
+
+
+/**
+ * @summary Resume all paused automation rules
+ */
+export const ResumeAllAutomationResponse = zod.object({
+  "message": zod.string(),
+  "paused": zod.boolean()
+})
+
+
+/**
  * @summary Simulate rule execution against recent load board results
  */
 export const RunAutomationDryRunBody = zod.object({
@@ -2042,5 +2060,74 @@ export const ConfirmNotificationResponse = zod.object({
   "response": zod.string(),
   "loadId": zod.number().nullish()
 })
+
+
+/**
+ * @summary Unified activity feed, automation health, KPIs, and daily summary
+ */
+export const GetCommandCenterSummaryResponse = zod.object({
+  "kpis": zod.object({
+  "autoBookedToday": zod.number(),
+  "outreachSentToday": zod.number(),
+  "confirmationsReceived": zod.number(),
+  "timeSavedMinutes": zod.number()
+}),
+  "activityFeed": zod.array(zod.object({
+  "id": zod.string(),
+  "type": zod.enum(['auto_book', 'outreach', 'notification', 'load_ingestion']),
+  "title": zod.string(),
+  "description": zod.string(),
+  "loadId": zod.number().nullish(),
+  "driverId": zod.number().nullish(),
+  "lane": zod.string().nullish(),
+  "result": zod.string(),
+  "createdAt": zod.string()
+})),
+  "health": zod.object({
+  "rulesActive": zod.number(),
+  "rulesTotal": zod.number(),
+  "outreachQueueDepth": zod.number(),
+  "notificationsPending": zod.number(),
+  "lastAutomationEvent": zod.string().nullish(),
+  "lastOutreach": zod.string().nullish(),
+  "automationPaused": zod.boolean()
+}),
+  "dailySummary": zod.object({
+  "today": zod.object({
+  "autoHandled": zod.number(),
+  "manualHandled": zod.number(),
+  "autoRevenue": zod.number()
+}),
+  "yesterday": zod.object({
+  "autoHandled": zod.number(),
+  "manualHandled": zod.number(),
+  "autoRevenue": zod.number()
+}),
+  "weeklyBarChart": zod.array(zod.object({
+  "date": zod.string(),
+  "autoHandled": zod.number(),
+  "manualHandled": zod.number()
+}))
+})
+})
+
+
+/**
+ * @summary Items that need dispatcher attention (low-score loads, stale outreach, driver issues)
+ */
+export const GetCommandCenterAttentionItemsResponseItem = zod.object({
+  "id": zod.string(),
+  "type": zod.enum(['low_score_load', 'stale_outreach', 'driver_issue']),
+  "priority": zod.enum(['high', 'medium', 'low']),
+  "title": zod.string(),
+  "description": zod.string(),
+  "loadId": zod.number().nullish(),
+  "driverId": zod.number().nullish(),
+  "driverName": zod.string().nullish(),
+  "lane": zod.string().nullish(),
+  "reason": zod.string(),
+  "createdAt": zod.string()
+})
+export const GetCommandCenterAttentionItemsResponse = zod.array(GetCommandCenterAttentionItemsResponseItem)
 
 

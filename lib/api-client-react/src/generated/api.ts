@@ -24,16 +24,19 @@ import type {
   AiChatInput,
   AiMessage,
   AiReply,
+  AttentionItem,
   AuthResponse,
   AutomationDryRunRequest,
   AutomationDryRunResponse,
   AutomationEvent,
+  AutomationPauseResult,
   AutomationRule,
   BrokerMessageRequest,
   BrokerMessageResponse,
   BrokerPacket,
   BrokerPacketInput,
   BrokerPacketUpdate,
+  CommandCenterSummary,
   ComplianceItem,
   ComplianceItemUpdate,
   ComplianceSummary,
@@ -5730,6 +5733,146 @@ export function useListAutomationEvents<TData = Awaited<ReturnType<typeof listAu
 
 
 
+export const getPauseAllAutomationUrl = () => {
+
+
+
+
+  return `/api/automation/pause-all`
+}
+
+/**
+ * @summary Pause all automation rules globally (emergency stop)
+ */
+export const pauseAllAutomation = async ( options?: RequestInit): Promise<AutomationPauseResult> => {
+
+  return customFetch<AutomationPauseResult>(getPauseAllAutomationUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+export const getPauseAllAutomationMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof pauseAllAutomation>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof pauseAllAutomation>>, TError,void, TContext> => {
+
+const mutationKey = ['pauseAllAutomation'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof pauseAllAutomation>>, void> = () => {
+
+
+          return  pauseAllAutomation(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PauseAllAutomationMutationResult = NonNullable<Awaited<ReturnType<typeof pauseAllAutomation>>>
+
+    export type PauseAllAutomationMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Pause all automation rules globally (emergency stop)
+ */
+export const usePauseAllAutomation = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof pauseAllAutomation>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof pauseAllAutomation>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getPauseAllAutomationMutationOptions(options));
+    }
+
+export const getResumeAllAutomationUrl = () => {
+
+
+
+
+  return `/api/automation/resume-all`
+}
+
+/**
+ * @summary Resume all paused automation rules
+ */
+export const resumeAllAutomation = async ( options?: RequestInit): Promise<AutomationPauseResult> => {
+
+  return customFetch<AutomationPauseResult>(getResumeAllAutomationUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+export const getResumeAllAutomationMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resumeAllAutomation>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof resumeAllAutomation>>, TError,void, TContext> => {
+
+const mutationKey = ['resumeAllAutomation'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof resumeAllAutomation>>, void> = () => {
+
+
+          return  resumeAllAutomation(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ResumeAllAutomationMutationResult = NonNullable<Awaited<ReturnType<typeof resumeAllAutomation>>>
+
+    export type ResumeAllAutomationMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Resume all paused automation rules
+ */
+export const useResumeAllAutomation = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resumeAllAutomation>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof resumeAllAutomation>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getResumeAllAutomationMutationOptions(options));
+    }
+
 export const getRunAutomationDryRunUrl = () => {
 
 
@@ -6174,4 +6317,158 @@ export const useConfirmNotification = <TError = ErrorType<void>,
       > => {
       return useMutation(getConfirmNotificationMutationOptions(options));
     }
+
+export const getGetCommandCenterSummaryUrl = () => {
+
+
+
+
+  return `/api/command-center/summary`
+}
+
+/**
+ * @summary Unified activity feed, automation health, KPIs, and daily summary
+ */
+export const getCommandCenterSummary = async ( options?: RequestInit): Promise<CommandCenterSummary> => {
+
+  return customFetch<CommandCenterSummary>(getGetCommandCenterSummaryUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCommandCenterSummaryQueryKey = () => {
+    return [
+    `/api/command-center/summary`
+    ] as const;
+    }
+
+
+export const getGetCommandCenterSummaryQueryOptions = <TData = Awaited<ReturnType<typeof getCommandCenterSummary>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCommandCenterSummary>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCommandCenterSummaryQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCommandCenterSummary>>> = ({ signal }) => getCommandCenterSummary({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCommandCenterSummary>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetCommandCenterSummaryQueryResult = NonNullable<Awaited<ReturnType<typeof getCommandCenterSummary>>>
+export type GetCommandCenterSummaryQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Unified activity feed, automation health, KPIs, and daily summary
+ */
+
+export function useGetCommandCenterSummary<TData = Awaited<ReturnType<typeof getCommandCenterSummary>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCommandCenterSummary>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetCommandCenterSummaryQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getGetCommandCenterAttentionItemsUrl = () => {
+
+
+
+
+  return `/api/command-center/attention-items`
+}
+
+/**
+ * @summary Items that need dispatcher attention (low-score loads, stale outreach, driver issues)
+ */
+export const getCommandCenterAttentionItems = async ( options?: RequestInit): Promise<AttentionItem[]> => {
+
+  return customFetch<AttentionItem[]>(getGetCommandCenterAttentionItemsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCommandCenterAttentionItemsQueryKey = () => {
+    return [
+    `/api/command-center/attention-items`
+    ] as const;
+    }
+
+
+export const getGetCommandCenterAttentionItemsQueryOptions = <TData = Awaited<ReturnType<typeof getCommandCenterAttentionItems>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCommandCenterAttentionItems>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCommandCenterAttentionItemsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCommandCenterAttentionItems>>> = ({ signal }) => getCommandCenterAttentionItems({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCommandCenterAttentionItems>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetCommandCenterAttentionItemsQueryResult = NonNullable<Awaited<ReturnType<typeof getCommandCenterAttentionItems>>>
+export type GetCommandCenterAttentionItemsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Items that need dispatcher attention (low-score loads, stale outreach, driver issues)
+ */
+
+export function useGetCommandCenterAttentionItems<TData = Awaited<ReturnType<typeof getCommandCenterAttentionItems>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCommandCenterAttentionItems>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetCommandCenterAttentionItemsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
 

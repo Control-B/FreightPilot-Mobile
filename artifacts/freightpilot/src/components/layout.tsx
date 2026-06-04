@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { LayoutDashboard, Users, Package, Map, RefreshCw, FileText, ShieldCheck, Bot, DollarSign, Settings, LogOut, Menu, Sparkles, BarChart3, CalendarDays, Radio, Send, Zap } from "lucide-react";
+import { LayoutDashboard, Users, Package, Map, RefreshCw, FileText, ShieldCheck, Bot, DollarSign, Settings, LogOut, Menu, Sparkles, BarChart3, CalendarDays, Radio, Send, Zap, Terminal } from "lucide-react";
 import { useAuth } from "@/contexts/auth-context";
 import { Button } from "@/components/ui/button";
 import { useLogout } from "@workspace/api-client-react";
@@ -7,6 +7,7 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { useState, useEffect } from "react";
 
 const NAV_ITEMS = [
+  { href: "/command-center", label: "Command Center", icon: Terminal },
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
   { href: "/loads", label: "Loads", icon: Package },
   { href: "/drivers", label: "Drivers", icon: Users },

@@ -117,6 +117,40 @@ router.delete("/automation/rules/:id", requireAuth, async (req: any, res) => {
   }
 });
 
+// ── Global Pause / Resume All ──────────────────────────────
+
+router.post("/automation/pause-all", requireAuth, async (req: any, res) => {
+  try {
+    const workspaceId = await getWorkspaceId(req.userId);
+    if (!workspaceId) return res.status(400).json({ error: "No workspace" });
+
+    await db.update(automationRulesTable)
+      .set({ active: false })
+      .where(eq(automationRulesTable.workspaceId, workspaceId));
+
+    return res.json({ message: "All automation rules paused", paused: true });
+  } catch (err) {
+    req.log.error({ err }, "PauseAllAutomation error");
+    return res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+router.post("/automation/resume-all", requireAuth, async (req: any, res) => {
+  try {
+    const workspaceId = await getWorkspaceId(req.userId);
+    if (!workspaceId) return res.status(400).json({ error: "No workspace" });
+
+    await db.update(automationRulesTable)
+      .set({ active: true })
+      .where(eq(automationRulesTable.workspaceId, workspaceId));
+
+    return res.json({ message: "All automation rules resumed", paused: false });
+  } catch (err) {
+    req.log.error({ err }, "ResumeAllAutomation error");
+    return res.status(500).json({ error: "Internal server error" });
+  }
+});
+
 // ── Pause / Resume ──────────────────────────────────────────
 
 router.post("/automation/rules/:id/pause", requireAuth, async (req: any, res) => {

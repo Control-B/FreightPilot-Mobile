@@ -1387,6 +1387,116 @@ export interface NotificationConfirmResult {
   loadId?: number | null;
 }
 
+export interface AutomationPauseResult {
+  message: string;
+  paused: boolean;
+}
+
+export interface CommandCenterKpis {
+  autoBookedToday: number;
+  outreachSentToday: number;
+  confirmationsReceived: number;
+  timeSavedMinutes: number;
+}
+
+export type ActivityEventType = typeof ActivityEventType[keyof typeof ActivityEventType];
+
+
+export const ActivityEventType = {
+  auto_book: 'auto_book',
+  outreach: 'outreach',
+  notification: 'notification',
+  load_ingestion: 'load_ingestion',
+} as const;
+
+export interface ActivityEvent {
+  id: string;
+  type: ActivityEventType;
+  title: string;
+  description: string;
+  /** @nullable */
+  loadId?: number | null;
+  /** @nullable */
+  driverId?: number | null;
+  /** @nullable */
+  lane?: string | null;
+  result: string;
+  createdAt: string;
+}
+
+export interface AutomationHealth {
+  rulesActive: number;
+  rulesTotal: number;
+  outreachQueueDepth: number;
+  notificationsPending: number;
+  /** @nullable */
+  lastAutomationEvent?: string | null;
+  /** @nullable */
+  lastOutreach?: string | null;
+  automationPaused: boolean;
+}
+
+export interface DayStats {
+  autoHandled: number;
+  manualHandled: number;
+  autoRevenue: number;
+}
+
+export interface WeeklyBarPoint {
+  date: string;
+  autoHandled: number;
+  manualHandled: number;
+}
+
+export interface DailySummary {
+  today: DayStats;
+  yesterday: DayStats;
+  weeklyBarChart: WeeklyBarPoint[];
+}
+
+export interface CommandCenterSummary {
+  kpis: CommandCenterKpis;
+  activityFeed: ActivityEvent[];
+  health: AutomationHealth;
+  dailySummary: DailySummary;
+}
+
+export type AttentionItemType = typeof AttentionItemType[keyof typeof AttentionItemType];
+
+
+export const AttentionItemType = {
+  low_score_load: 'low_score_load',
+  stale_outreach: 'stale_outreach',
+  driver_issue: 'driver_issue',
+} as const;
+
+export type AttentionItemPriority = typeof AttentionItemPriority[keyof typeof AttentionItemPriority];
+
+
+export const AttentionItemPriority = {
+  high: 'high',
+  medium: 'medium',
+  low: 'low',
+} as const;
+
+export interface AttentionItem {
+  id: string;
+  type: AttentionItemType;
+  priority: AttentionItemPriority;
+  title: string;
+  description: string;
+  /** @nullable */
+  loadId?: number | null;
+  /** @nullable */
+  driverId?: number | null;
+  /** @nullable */
+  driverName?: string | null;
+  /** @nullable */
+  lane?: string | null;
+  reason: string;
+  createdAt: string;
+}
+
 export type ListLoadsParams = {
 status?: string;
 /**
