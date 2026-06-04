@@ -5,6 +5,7 @@ import {
   useGetCommandCenterAttentionItems,
   usePauseAllAutomation,
   useResumeAllAutomation,
+  useUpdateLoadStatus,
 } from "@workspace/api-client-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -380,6 +381,18 @@ function AttentionItems({
     createdAt: string;
   }[];
 }) {
+  const { toast } = useToast();
+  const promoteLoad = useUpdateLoadStatus({
+    mutation: {
+      onSuccess: (_, vars) => {
+        toast({ title: "Load promoted", description: `Load #${vars.id} status set to offered.` });
+      },
+      onError: () => {
+        toast({ title: "Promote failed", description: "Could not update load status.", variant: "destructive" });
+      },
+    },
+  });
+
   if (items.length === 0) {
     return (
       <Card>
@@ -429,6 +442,20 @@ function AttentionItems({
                   </Button>
                 </a>
               )}
+              {item.type === "low_score_load" && item.loadId && (
+                <Button
+                  size="sm"
+                  variant="default"
+                  className="gap-1.5 text-xs h-7 w-full bg-blue-600 hover:bg-blue-700"
+                  disabled={promoteLoad.isPending}
+                  onClick={() =>
+                    promoteLoad.mutate({ id: item.loadId as number, data: { status: "offered" } })
+                  }
+                >
+                  <TrendingUp className="h-3 w-3" />
+                  Promote Load
+                </Button>
+              )}
               {item.type === "low_score_load" && (
                 <a href="/outreach">
                   <Button size="sm" variant="outline" className="gap-1.5 text-xs h-7 w-full">
@@ -450,14 +477,6 @@ function AttentionItems({
                   <Button size="sm" variant="outline" className="gap-1.5 text-xs h-7 w-full">
                     <Phone className="h-3 w-3" />
                     Call Driver
-                  </Button>
-                </a>
-              )}
-              {item.type === "driver_issue" && item.loadId && (
-                <a href={`/loads/${item.loadId}`}>
-                  <Button size="sm" variant="outline" className="gap-1.5 text-xs h-7 w-full">
-                    <TrendingUp className="h-3 w-3" />
-                    View Load
                   </Button>
                 </a>
               )}
@@ -587,9 +606,15 @@ export default function CommandCenter() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  const { data: summary, isLoading: summaryLoading, refetch: refetchSummary } = useGetCommandCenterSummary();
+  const { data: summary, isLoading: summaryLoading, refetch: refetchSummary } = useGetCommandCenterSummary(
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    { query: { refetchInterval: 30_000, refetchIntervalInBackground: false } as any }
+  );
   const { data: attentionItems = [], isLoading: attentionLoading, refetch: refetchAttention } =
-    useGetCommandCenterAttentionItems();
+    useGetCommandCenterAttentionItems(
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      { query: { refetchInterval: 30_000, refetchIntervalInBackground: false } as any }
+    );
 
   const pauseAll = usePauseAllAutomation({
     mutation: {

@@ -10,7 +10,7 @@ import {
   loadBoardConfigsTable,
   loadBoardResultsTable,
 } from "@workspace/db";
-import { eq, desc, and, count as sqlCount } from "drizzle-orm";
+import { eq, desc, and, count as sqlCount, gte, lt } from "drizzle-orm";
 import { requireAuth } from "./auth";
 import { getWorkspaceId } from "./workspaces";
 
@@ -30,12 +30,28 @@ router.get("/command-center/summary", requireAuth, async (req: any, res) => {
     const yesterdayStart = new Date(todayStart.getTime() - 86400000);
     const sevenDaysAgo = new Date(now.getTime() - 7 * 86400000);
 
-    const [rules, events, outreach, notifications, loads, revenue, lbConfigRows, lbCountRows] = await Promise.all([
+    // Separate: feed events (display, capped 50) vs all-time events (unbounded, for aggregation)
+    const [
+      rules, feedEventsRaw, allEventsRaw, outreach, notifications, loads, revenue, lbConfigRows, lbCountRows,
+    ] = await Promise.all([
       db.select().from(automationRulesTable).where(eq(automationRulesTable.workspaceId, workspaceId)),
+      // Feed: only recent 50 for display
       db.select().from(automationEventsTable)
         .where(eq(automationEventsTable.workspaceId, workspaceId))
         .orderBy(desc(automationEventsTable.createdAt))
         .limit(50),
+      // Aggregation: all events since 7 days ago (no display cap — used for KPIs + daily stats)
+      db.select({
+        id: automationEventsTable.id,
+        actionTaken: automationEventsTable.actionTaken,
+        result: automationEventsTable.result,
+        loadId: automationEventsTable.loadId,
+        createdAt: automationEventsTable.createdAt,
+      }).from(automationEventsTable)
+        .where(and(
+          eq(automationEventsTable.workspaceId, workspaceId),
+          gte(automationEventsTable.createdAt, sevenDaysAgo),
+        )),
       db.select().from(outreachAttemptsTable).where(eq(outreachAttemptsTable.workspaceId, workspaceId)),
       db.select().from(notificationsTable).where(eq(notificationsTable.workspaceId, workspaceId)),
       db.select().from(loadsTable).where(eq(loadsTable.workspaceId, workspaceId)),
@@ -46,8 +62,8 @@ router.get("/command-center/summary", requireAuth, async (req: any, res) => {
     const lbConfig = lbConfigRows[0] ?? null;
     const lbTotalResults = lbCountRows[0]?.count ?? 0;
 
-    // KPIs — today only
-    const autoBookedToday = events.filter(
+    // KPIs — computed from unbounded today-scoped data (not capped feed)
+    const autoBookedToday = allEventsRaw.filter(
       e => e.actionTaken === "auto_book" && e.result === "booked" && new Date(e.createdAt) >= todayStart
     ).length;
     const outreachSentToday = outreach.filter(
@@ -58,9 +74,16 @@ router.get("/command-center/summary", requireAuth, async (req: any, res) => {
     ).length;
     const timeSavedMinutes = autoBookedToday * 15 + outreachSentToday * 10;
 
+    // Build a set of load IDs that were auto-booked (for revenue correlation)
+    const autoBookedLoadIds = new Set(
+      allEventsRaw
+        .filter(e => e.actionTaken === "auto_book" && e.result === "booked" && e.loadId != null)
+        .map(e => e.loadId as number)
+    );
+
     // Activity feed — unify events + outreach + notifications, sorted by date, top 50
     const feedEvents: ActivityEvent[] = [
-      ...events.map(e => ({
+      ...feedEventsRaw.map(e => ({
         id: `evt_${e.id}`,
         type: "auto_book" as const,
         title: e.result === "booked" ? "Load Auto-Booked" : e.actionTaken === "counter" ? "Counter Offer Sent" : "Rule Evaluated",
@@ -105,7 +128,7 @@ router.get("/command-center/summary", requireAuth, async (req: any, res) => {
     const rulesTotal = rules.length;
     const outreachQueueDepth = outreach.filter(o => o.status === "draft").length;
     const notificationsPending = notifications.filter(n => n.status === "queued" || n.status === "sent").length;
-    const lastEvent = events[0];
+    const lastEvent = feedEventsRaw[0];
     const lastOutreachSent = outreach.filter(o => o.sentAt).sort((a, b) => new Date(b.sentAt!).getTime() - new Date(a.sentAt!).getTime())[0];
     const automationPaused = rulesTotal > 0 && rulesActive === 0;
 
@@ -117,23 +140,26 @@ router.get("/command-center/summary", requireAuth, async (req: any, res) => {
     const lbLoadsFoundLastRun = lbConfig?.loadsFoundLastRun ?? 0;
     const lbHighScoreMatchesLastRun = lbConfig?.highScoreMatchesLastRun ?? 0;
 
-    // Daily summary
+    // Daily summary — uses unbounded allEventsRaw for correct auto counts
     const buildDayStats = (dayStart: Date, dayEnd: Date) => {
-      const dayEvents = events.filter(e => {
+      const dayAutoEvents = allEventsRaw.filter(e => {
         const d = new Date(e.createdAt);
-        return d >= dayStart && d < dayEnd;
+        return d >= dayStart && d < dayEnd && e.actionTaken === "auto_book" && e.result === "booked";
       });
-      const autoHandled = dayEvents.filter(e => e.result === "booked").length;
+      const autoHandled = dayAutoEvents.length;
+      // Manual = loads that progressed to a booked+ status in window minus auto-booked ones
+      const dayAutoLoadIds = new Set(dayAutoEvents.map(e => e.loadId).filter(Boolean));
       const dayLoads = loads.filter(l => {
         if (!l.updatedAt) return false;
         const d = new Date(l.updatedAt);
         return d >= dayStart && d < dayEnd && ["booked", "dispatched", "in_transit", "delivered", "paid"].includes(l.status);
-      }).length;
-      const manualHandled = Math.max(0, dayLoads - autoHandled);
+      });
+      const manualHandled = Math.max(0, dayLoads.filter(l => !dayAutoLoadIds.has(l.id)).length);
+      // Auto revenue: revenue records for loads that were auto-booked in any period
       const autoRevenue = revenue
         .filter(r => {
           const d = new Date(r.createdAt);
-          return d >= dayStart && d < dayEnd;
+          return d >= dayStart && d < dayEnd && r.loadId != null && autoBookedLoadIds.has(r.loadId);
         })
         .reduce((s, r) => s + r.grossRevenue, 0);
       return { autoHandled, manualHandled, autoRevenue: Math.round(autoRevenue) };
