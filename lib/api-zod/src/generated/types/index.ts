@@ -99,6 +99,7 @@ export * from './scoreBreakdown';
 export * from './topBroker';
 export * from './topDriver';
 export * from './topLane';
+export * from './updateOutreachAttempt';
 export * from './user';
 export * from './userRole';
 export * from './weeklyRevenue';

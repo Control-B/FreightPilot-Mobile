@@ -1608,6 +1608,44 @@ export const ListOutreachHistoryResponse = zod.array(ListOutreachHistoryResponse
 
 
 /**
+ * @summary Edit a draft attempt (counter rate, email body)
+ */
+export const UpdateOutreachAttemptParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdateOutreachAttemptBody = zod.object({
+  "draftSubject": zod.string().optional(),
+  "draftContent": zod.string().optional(),
+  "counterRate": zod.number().optional(),
+  "counterRpm": zod.number().optional()
+})
+
+export const UpdateOutreachAttemptResponse = zod.object({
+  "id": zod.number(),
+  "workspaceId": zod.number(),
+  "ruleId": zod.number().nullish(),
+  "loadBoardResultId": zod.number().nullish(),
+  "loadId": zod.number().nullish(),
+  "lane": zod.string(),
+  "brokerName": zod.string().nullish(),
+  "rate": zod.number(),
+  "counterRate": zod.number(),
+  "counterRpm": zod.number().nullish(),
+  "equipmentType": zod.string().nullish(),
+  "matchScore": zod.number().nullish(),
+  "draftSubject": zod.string().nullish(),
+  "draftContent": zod.string(),
+  "status": zod.string(),
+  "simulatedReply": zod.string().nullish(),
+  "sentAt": zod.coerce.date().nullish(),
+  "repliedAt": zod.coerce.date().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
  * @summary Mark a draft attempt as sent
  */
 export const SendOutreachAttemptParams = zod.object({

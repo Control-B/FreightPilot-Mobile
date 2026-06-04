@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { db, outreachRulesTable, outreachAttemptsTable } from "@workspace/db";
+import { db, outreachRulesTable, outreachAttemptsTable, loadBoardResultsTable, activityItemsTable } from "@workspace/db";
 import { eq, and, desc, inArray } from "drizzle-orm";
 import { requireAuth } from "./auth";
 import { getWorkspaceId } from "./workspaces";
@@ -92,12 +92,41 @@ router.delete("/outreach/rules/:id", requireAuth, async (req: any, res) => {
   }
 });
 
+router.patch("/outreach/attempts/:id", requireAuth, async (req: any, res) => {
+  try {
+    const workspaceId = await getWorkspaceId(req.userId);
+    if (!workspaceId) return res.status(400).json({ error: "No workspace" });
+
+    const { draftSubject, draftContent, counterRate, counterRpm } = req.body;
+    const updates: Record<string, unknown> = {};
+    if (draftSubject !== undefined) updates.draftSubject = String(draftSubject);
+    if (draftContent !== undefined) updates.draftContent = String(draftContent);
+    if (counterRate !== undefined) updates.counterRate = Number(counterRate);
+    if (counterRpm !== undefined) updates.counterRpm = Number(counterRpm);
+
+    const [updated] = await db.update(outreachAttemptsTable)
+      .set(updates)
+      .where(and(
+        eq(outreachAttemptsTable.id, Number(req.params.id)),
+        eq(outreachAttemptsTable.workspaceId, workspaceId),
+        inArray(outreachAttemptsTable.status, ["draft"]),
+      )).returning();
+
+    if (!updated) return res.status(404).json({ error: "Draft not found or already sent" });
+    return res.json(updated);
+  } catch (err) {
+    req.log.error({ err }, "UpdateOutreachAttempt error");
+    return res.status(500).json({ error: "Internal server error" });
+  }
+});
+
 // ── Queue ────────────────────────────────────────────────
 
 router.get("/outreach/queue", requireAuth, async (req: any, res) => {
   try {
     const workspaceId = await getWorkspaceId(req.userId);
-    if (!workspaceId) return res.json({ items: [], stats: null });
+    const emptyStats = { drafts: 0, sent: 0, replied: 0, booked: 0, total: 0 };
+    if (!workspaceId) return res.json({ items: [], stats: emptyStats });
 
     const allAttempts = await db.select().from(outreachAttemptsTable)
       .where(eq(outreachAttemptsTable.workspaceId, workspaceId))
@@ -212,6 +241,24 @@ router.post("/outreach/attempts/:id/simulate-reply", requireAuth, async (req: an
       .set({ status: resultStatus, simulatedReply: text, repliedAt: new Date() })
       .where(eq(outreachAttemptsTable.id, attempt.id))
       .returning();
+
+    // If broker booked via reply, update linked load-board result and create activity
+    if (resultStatus === "booked") {
+      if (attempt.loadBoardResultId) {
+        await db.update(loadBoardResultsTable)
+          .set({ status: "promoted" })
+          .where(and(
+            eq(loadBoardResultsTable.id, attempt.loadBoardResultId),
+            eq(loadBoardResultsTable.status, "new"),
+          ));
+      }
+      await db.insert(activityItemsTable).values({
+        workspaceId,
+        type: "load_booked",
+        description: `Outreach booked: ${attempt.lane} at $${attempt.counterRate.toLocaleString()} via email`,
+        loadId: attempt.loadId ?? undefined,
+      });
+    }
 
     return res.json(updated);
   } catch (err) {

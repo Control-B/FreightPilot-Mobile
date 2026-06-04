@@ -83,6 +83,7 @@ import type {
   RevenueSummary,
   Route,
   RouteCalculateInput,
+  UpdateOutreachAttempt,
   User,
   WeeklyRevenue,
   Workspace,
@@ -4849,6 +4850,78 @@ export function useListOutreachHistory<TData = Awaited<ReturnType<typeof listOut
 
 
 
+
+export const getUpdateOutreachAttemptUrl = (id: number,) => {
+
+
+
+
+  return `/api/outreach/attempts/${id}`
+}
+
+/**
+ * @summary Edit a draft attempt (counter rate, email body)
+ */
+export const updateOutreachAttempt = async (id: number,
+    updateOutreachAttempt: UpdateOutreachAttempt, options?: RequestInit): Promise<OutreachAttempt> => {
+
+  return customFetch<OutreachAttempt>(getUpdateOutreachAttemptUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      updateOutreachAttempt,)
+  }
+);}
+
+
+
+
+export const getUpdateOutreachAttemptMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateOutreachAttempt>>, TError,{id: number;data: BodyType<UpdateOutreachAttempt>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateOutreachAttempt>>, TError,{id: number;data: BodyType<UpdateOutreachAttempt>}, TContext> => {
+
+const mutationKey = ['updateOutreachAttempt'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateOutreachAttempt>>, {id: number;data: BodyType<UpdateOutreachAttempt>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateOutreachAttempt(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateOutreachAttemptMutationResult = NonNullable<Awaited<ReturnType<typeof updateOutreachAttempt>>>
+    export type UpdateOutreachAttemptMutationBody = BodyType<UpdateOutreachAttempt>
+    export type UpdateOutreachAttemptMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Edit a draft attempt (counter rate, email body)
+ */
+export const useUpdateOutreachAttempt = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateOutreachAttempt>>, TError,{id: number;data: BodyType<UpdateOutreachAttempt>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateOutreachAttempt>>,
+        TError,
+        {id: number;data: BodyType<UpdateOutreachAttempt>},
+        TContext
+      > => {
+      return useMutation(getUpdateOutreachAttemptMutationOptions(options));
+    }
 
 export const getSendOutreachAttemptUrl = (id: number,) => {
 

@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { UpsertLoadBoardConfigBody } from "@workspace/api-zod";
-import { db, loadBoardConfigsTable, loadBoardResultsTable, loadsTable, activityItemsTable } from "@workspace/db";
+import { db, loadBoardConfigsTable, loadBoardResultsTable, loadsTable, activityItemsTable, outreachAttemptsTable } from "@workspace/db";
 import { eq, and, desc } from "drizzle-orm";
 import { requireAuth } from "./auth";
 import { getWorkspaceId } from "./workspaces";
@@ -163,6 +163,11 @@ router.post("/load-board/results/:id/promote", requireAuth, async (req: any, res
       description: `Load board → pipeline: ${result.originCity}, ${result.originState} → ${result.destinationCity}, ${result.destinationState}`,
       loadId: newLoad.id,
     });
+
+    // Link any outreach attempts for this result to the new load
+    await db.update(outreachAttemptsTable)
+      .set({ loadId: newLoad.id })
+      .where(eq(outreachAttemptsTable.loadBoardResultId, result.id));
 
     return res.json({ load: newLoad, message: "Load promoted to pipeline" });
   } catch (err) {

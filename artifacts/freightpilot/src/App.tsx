@@ -24,6 +24,7 @@ import ExecutiveDashboard from "@/pages/executive-dashboard";
 import ProfitPlanner from "@/pages/profit-planner";
 import LoadBoard from "@/pages/load-board";
 import Outreach from "@/pages/outreach";
+import LoadDetail from "@/pages/load-detail";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -68,6 +69,7 @@ function Router() {
       <Route path="/" component={() => <ProtectedRoute component={Dashboard} />} />
       <Route path="/drivers" component={() => <ProtectedRoute component={Drivers} />} />
       <Route path="/loads" component={() => <ProtectedRoute component={Loads} />} />
+      <Route path="/loads/:id" component={() => <ProtectedRoute component={LoadDetail} />} />
       <Route path="/scoring" component={() => <ProtectedRoute component={Scoring} />} />
       <Route path="/routes" component={() => <ProtectedRoute component={RoutesPage} />} />
       <Route path="/reloads" component={() => <ProtectedRoute component={Reloads} />} />

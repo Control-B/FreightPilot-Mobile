@@ -9,6 +9,10 @@ import {
   useSendOutreachAttempt,
   useDismissOutreachAttempt,
   useSimulateOutreachReply,
+  useUpdateOutreachAttempt,
+  getGetOutreachQueueQueryKey,
+  getListOutreachHistoryQueryKey,
+  getListOutreachRulesQueryKey,
 } from "@workspace/api-client-react";
 import type { OutreachAttempt, OutreachRule } from "@workspace/api-client-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -22,11 +26,12 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Separator } from "@/components/ui/separator";
+import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   Mail, Send, X, Bot, Settings2, Plus, Trash2, ChevronDown, ChevronUp,
-  CheckCircle2, Clock, MessageSquareText, Handshake, Copy, RefreshCw, Zap,
+  Clock, MessageSquareText, Handshake, Copy, RefreshCw, Zap, Pencil,
 } from "lucide-react";
 
 const EQUIPMENT_OPTIONS = ["dry_van", "reefer", "flatbed", "step_deck", "lowboy"];
@@ -62,6 +67,70 @@ function StatsBar({ stats }: { stats: { drafts: number; sent: number; replied: n
         </Card>
       ))}
     </div>
+  );
+}
+
+function EditDraftDialog({ attempt, open, onClose }: { attempt: OutreachAttempt; open: boolean; onClose: () => void }) {
+  const [subject, setSubject] = useState(attempt.draftSubject ?? "");
+  const [content, setContent] = useState(attempt.draftContent);
+  const [counterRate, setCounterRate] = useState(String(attempt.counterRate));
+  const updateMutation = useUpdateOutreachAttempt();
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+
+  function handleSave() {
+    updateMutation.mutate({ id: attempt.id, data: {
+      draftSubject: subject,
+      draftContent: content,
+      counterRate: Number(counterRate),
+    }}, {
+      onSuccess: () => {
+        toast({ title: "Draft saved", description: "Your edits have been saved." });
+        queryClient.invalidateQueries({ queryKey: getGetOutreachQueueQueryKey() });
+        queryClient.invalidateQueries({ queryKey: getListOutreachHistoryQueryKey() });
+        onClose();
+      },
+      onError: () => toast({ title: "Error", description: "Could not save draft.", variant: "destructive" }),
+    });
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={v => { if (!v) onClose(); }}>
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <Pencil className="h-4 w-4 text-primary" />
+            Edit Draft
+          </DialogTitle>
+        </DialogHeader>
+        <div className="space-y-4">
+          <div className="space-y-1.5">
+            <Label className="text-xs">Subject Line</Label>
+            <Input value={subject} onChange={e => setSubject(e.target.value)} className="text-sm" />
+          </div>
+          <div className="space-y-1.5">
+            <Label className="text-xs">Counter Rate ($)</Label>
+            <Input type="number" step={50} value={counterRate} onChange={e => setCounterRate(e.target.value)} className="text-sm" />
+            <p className="text-xs text-muted-foreground">This is the rate you'll ask for in the email.</p>
+          </div>
+          <div className="space-y-1.5">
+            <Label className="text-xs">Email Body</Label>
+            <Textarea
+              value={content}
+              onChange={e => setContent(e.target.value)}
+              rows={14}
+              className="font-mono text-xs resize-none"
+            />
+          </div>
+          <div className="flex gap-2">
+            <Button className="flex-1" disabled={updateMutation.isPending} onClick={handleSave}>
+              {updateMutation.isPending ? "Saving..." : "Save Draft"}
+            </Button>
+            <Button variant="outline" onClick={onClose}>Cancel</Button>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -102,11 +171,13 @@ function EmailPreviewDialog({ attempt, open, onClose }: { attempt: OutreachAttem
             </Button>
           </div>
           {attempt.simulatedReply && (
-            <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
-              <p className="text-xs font-semibold text-amber-800 uppercase tracking-wide mb-1.5 flex items-center gap-1.5">
+            <div className={`rounded-lg border p-4 ${attempt.status === "booked" ? "bg-green-50 border-green-200" : "bg-amber-50 border-amber-200"}`}>
+              <p className={`text-xs font-semibold uppercase tracking-wide mb-1.5 flex items-center gap-1.5 ${attempt.status === "booked" ? "text-green-800" : "text-amber-800"}`}>
                 <MessageSquareText className="h-3.5 w-3.5" /> Broker Reply
               </p>
-              <p className="text-sm text-amber-900 leading-relaxed">{attempt.simulatedReply}</p>
+              <p className={`text-sm leading-relaxed ${attempt.status === "booked" ? "text-green-900" : "text-amber-900"}`}>
+                {attempt.simulatedReply}
+              </p>
             </div>
           )}
         </div>
@@ -118,6 +189,7 @@ function EmailPreviewDialog({ attempt, open, onClose }: { attempt: OutreachAttem
 function AttemptCard({ attempt }: { attempt: OutreachAttempt }) {
   const [expanded, setExpanded] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
@@ -126,8 +198,8 @@ function AttemptCard({ attempt }: { attempt: OutreachAttempt }) {
   const replyMutation = useSimulateOutreachReply();
 
   function invalidate() {
-    queryClient.invalidateQueries({ queryKey: ["getOutreachQueue"] });
-    queryClient.invalidateQueries({ queryKey: ["listOutreachHistory"] });
+    queryClient.invalidateQueries({ queryKey: getGetOutreachQueueQueryKey() });
+    queryClient.invalidateQueries({ queryKey: getListOutreachHistoryQueryKey() });
   }
 
   function handleSend() {
@@ -150,7 +222,9 @@ function AttemptCard({ attempt }: { attempt: OutreachAttempt }) {
         const status = (data as OutreachAttempt).status;
         toast({
           title: status === "booked" ? "🎉 Broker booked!" : "Broker replied",
-          description: status === "booked" ? "The broker accepted your counter rate." : "Broker responded to your email.",
+          description: status === "booked"
+            ? "The broker accepted your counter rate. Activity logged."
+            : "Broker responded to your email.",
         });
         invalidate();
       },
@@ -165,7 +239,6 @@ function AttemptCard({ attempt }: { attempt: OutreachAttempt }) {
     <>
       <Card className="border border-slate-200 hover:border-slate-300 transition-all">
         <CardContent className="p-4 space-y-3">
-          {/* Header */}
           <div className="flex items-start justify-between gap-3">
             <div className="flex-1 min-w-0">
               <div className="flex flex-wrap items-center gap-2 mb-1.5">
@@ -194,23 +267,21 @@ function AttemptCard({ attempt }: { attempt: OutreachAttempt }) {
             </div>
           </div>
 
-          {/* Email preview */}
           <div
             className="bg-slate-50 rounded-lg border border-slate-200 p-3 cursor-pointer hover:bg-slate-100 transition-colors"
             onClick={() => setExpanded(e => !e)}
           >
             <div className="flex items-center justify-between mb-1">
-              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide truncate max-w-xs">
                 {attempt.draftSubject ?? "Email Draft"}
               </p>
-              {expanded ? <ChevronUp className="h-3.5 w-3.5 text-muted-foreground" /> : <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />}
+              {expanded ? <ChevronUp className="h-3.5 w-3.5 text-muted-foreground shrink-0" /> : <ChevronDown className="h-3.5 w-3.5 text-muted-foreground shrink-0" />}
             </div>
             <pre className={`text-xs text-slate-700 font-mono leading-relaxed whitespace-pre-wrap ${expanded ? "" : "line-clamp-3"}`}>
               {expanded ? attempt.draftContent : previewLines}
             </pre>
           </div>
 
-          {/* Simulated reply */}
           {attempt.simulatedReply && (
             <div className={`rounded-lg border p-3 ${attempt.status === "booked" ? "bg-green-50 border-green-200" : "bg-amber-50 border-amber-200"}`}>
               <p className={`text-xs font-semibold uppercase tracking-wide mb-1 flex items-center gap-1.5 ${attempt.status === "booked" ? "text-green-800" : "text-amber-800"}`}>
@@ -222,7 +293,6 @@ function AttemptCard({ attempt }: { attempt: OutreachAttempt }) {
             </div>
           )}
 
-          {/* Actions */}
           <div className="flex items-center gap-2 pt-1">
             <Button
               size="sm"
@@ -230,11 +300,19 @@ function AttemptCard({ attempt }: { attempt: OutreachAttempt }) {
               className="gap-1.5 text-muted-foreground text-xs"
               onClick={() => setPreviewOpen(true)}
             >
-              <Mail className="h-3.5 w-3.5" /> Full Draft
+              <Mail className="h-3.5 w-3.5" /> View Draft
             </Button>
             <div className="flex-1" />
             {attempt.status === "draft" && (
               <>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="gap-1.5 text-muted-foreground border-slate-200 hover:bg-slate-50 text-xs"
+                  onClick={() => setEditOpen(true)}
+                >
+                  <Pencil className="h-3.5 w-3.5" /> Edit
+                </Button>
                 <Button
                   size="sm"
                   variant="outline"
@@ -279,7 +357,11 @@ function AttemptCard({ attempt }: { attempt: OutreachAttempt }) {
           </div>
         </CardContent>
       </Card>
+
       <EmailPreviewDialog attempt={attempt} open={previewOpen} onClose={() => setPreviewOpen(false)} />
+      {attempt.status === "draft" && (
+        <EditDraftDialog attempt={attempt} open={editOpen} onClose={() => setEditOpen(false)} />
+      )}
     </>
   );
 }
@@ -347,8 +429,10 @@ function RulesSheet() {
   const updateMutation = useUpdateOutreachRule();
   const deleteMutation = useDeleteOutreachRule();
 
-  function invalidateRules() {
-    queryClient.invalidateQueries({ queryKey: ["listOutreachRules"] });
+  function invalidateAll() {
+    queryClient.invalidateQueries({ queryKey: getListOutreachRulesQueryKey() });
+    queryClient.invalidateQueries({ queryKey: getGetOutreachQueueQueryKey() });
+    queryClient.invalidateQueries({ queryKey: getListOutreachHistoryQueryKey() });
   }
 
   function handleCreate() {
@@ -362,9 +446,7 @@ function RulesSheet() {
     }}, {
       onSuccess: () => {
         toast({ title: "Rule created", description: "Outreach rule is now active." });
-        invalidateRules();
-        queryClient.invalidateQueries({ queryKey: ["getOutreachQueue"] });
-        queryClient.invalidateQueries({ queryKey: ["listOutreachHistory"] });
+        invalidateAll();
         setCreating(false);
         setName(""); setMinScore("75"); setMinRpm("2.0"); setAutoSend(false); setSelectedEquipment([]);
       },
@@ -374,13 +456,19 @@ function RulesSheet() {
 
   function handleToggle(rule: OutreachRule) {
     updateMutation.mutate({ id: rule.id, data: { active: !rule.active } }, {
-      onSuccess: () => { invalidateRules(); toast({ title: rule.active ? "Rule paused" : "Rule activated" }); },
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: getListOutreachRulesQueryKey() });
+        toast({ title: rule.active ? "Rule paused" : "Rule activated" });
+      },
     });
   }
 
   function handleDelete(rule: OutreachRule) {
     deleteMutation.mutate({ id: rule.id }, {
-      onSuccess: () => { invalidateRules(); toast({ title: "Rule deleted" }); },
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: getListOutreachRulesQueryKey() });
+        toast({ title: "Rule deleted" });
+      },
     });
   }
 
@@ -409,7 +497,6 @@ function RulesSheet() {
           Rules evaluate each load board result and auto-draft outreach emails for matching loads.
         </p>
 
-        {/* Existing rules */}
         <div className="space-y-3 mb-5">
           {isLoading && [1, 2].map(i => <Skeleton key={i} className="h-16 w-full rounded-lg" />)}
           {!isLoading && rules?.length === 0 && (
@@ -421,10 +508,7 @@ function RulesSheet() {
             <div key={rule.id} className="border border-slate-200 rounded-lg p-4 space-y-2">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Switch
-                    checked={rule.active}
-                    onCheckedChange={() => handleToggle(rule)}
-                  />
+                  <Switch checked={rule.active} onCheckedChange={() => handleToggle(rule)} />
                   <span className={`text-sm font-medium ${rule.active ? "text-slate-900" : "text-muted-foreground"}`}>
                     {rule.name}
                   </span>
@@ -454,7 +538,6 @@ function RulesSheet() {
 
         <Separator className="mb-5" />
 
-        {/* Create form */}
         {!creating ? (
           <Button variant="outline" className="w-full gap-2" onClick={() => setCreating(true)}>
             <Plus className="h-4 w-4" />
@@ -466,36 +549,17 @@ function RulesSheet() {
 
             <div className="space-y-1.5">
               <Label className="text-xs">Rule Name</Label>
-              <Input
-                value={name}
-                onChange={e => setName(e.target.value)}
-                placeholder="e.g. High Score Dry Van"
-                className="h-8 text-sm"
-              />
+              <Input value={name} onChange={e => setName(e.target.value)} placeholder="e.g. High Score Dry Van" className="h-8 text-sm" />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
                 <Label className="text-xs">Min Score (0–100)</Label>
-                <Input
-                  type="number"
-                  min={0}
-                  max={100}
-                  value={minScore}
-                  onChange={e => setMinScore(e.target.value)}
-                  className="h-8 text-sm"
-                />
+                <Input type="number" min={0} max={100} value={minScore} onChange={e => setMinScore(e.target.value)} className="h-8 text-sm" />
               </div>
               <div className="space-y-1.5">
                 <Label className="text-xs">Min RPM ($)</Label>
-                <Input
-                  type="number"
-                  step={0.1}
-                  min={0}
-                  value={minRpm}
-                  onChange={e => setMinRpm(e.target.value)}
-                  className="h-8 text-sm"
-                />
+                <Input type="number" step={0.1} min={0} value={minRpm} onChange={e => setMinRpm(e.target.value)} className="h-8 text-sm" />
               </div>
             </div>
 
@@ -527,19 +591,10 @@ function RulesSheet() {
             </div>
 
             <div className="flex gap-2">
-              <Button
-                size="sm"
-                className="flex-1"
-                disabled={createMutation.isPending}
-                onClick={handleCreate}
-              >
+              <Button size="sm" className="flex-1" disabled={createMutation.isPending} onClick={handleCreate}>
                 {createMutation.isPending ? "Creating..." : "Create Rule"}
               </Button>
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => { setCreating(false); setName(""); setMinScore("75"); setMinRpm("2.0"); setAutoSend(false); setSelectedEquipment([]); }}
-              >
+              <Button size="sm" variant="outline" onClick={() => { setCreating(false); setName(""); setMinScore("75"); setMinRpm("2.0"); setAutoSend(false); setSelectedEquipment([]); }}>
                 Cancel
               </Button>
             </div>
@@ -562,12 +617,11 @@ export default function Outreach() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">Outreach Queue</h1>
           <p className="text-sm text-muted-foreground mt-0.5">
-            AI-drafted emails for load board matches — review, send, and track responses.
+            AI-drafted emails for load board matches — review, edit, send, and track responses.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -575,8 +629,8 @@ export default function Outreach() {
             variant="ghost"
             size="icon"
             onClick={() => {
-              queryClient.invalidateQueries({ queryKey: ["getOutreachQueue"] });
-              queryClient.invalidateQueries({ queryKey: ["listOutreachHistory"] });
+              queryClient.invalidateQueries({ queryKey: getGetOutreachQueueQueryKey() });
+              queryClient.invalidateQueries({ queryKey: getListOutreachHistoryQueryKey() });
             }}
           >
             <RefreshCw className="h-4 w-4" />
@@ -585,10 +639,8 @@ export default function Outreach() {
         </div>
       </div>
 
-      {/* Stats */}
       <StatsBar stats={stats} />
 
-      {/* Tabs */}
       <Tabs defaultValue="queue">
         <TabsList>
           <TabsTrigger value="queue" className="gap-2">
@@ -606,7 +658,6 @@ export default function Outreach() {
           </TabsTrigger>
         </TabsList>
 
-        {/* Queue Tab */}
         <TabsContent value="queue" className="mt-4 space-y-4">
           {queueLoading && [1, 2, 3].map(i => (
             <Card key={i} className="animate-pulse">
@@ -660,7 +711,6 @@ export default function Outreach() {
           )}
         </TabsContent>
 
-        {/* History Tab */}
         <TabsContent value="history" className="mt-4">
           <Card>
             <CardHeader className="pb-3">
@@ -674,7 +724,7 @@ export default function Outreach() {
               )}
               {!historyLoading && (!history || history.length === 0) && (
                 <div className="py-10 text-center text-sm text-muted-foreground border border-dashed rounded-lg">
-                  No outreach history yet. Attempts will appear here once created.
+                  No outreach history yet.
                 </div>
               )}
               {history && history.length > 0 && (

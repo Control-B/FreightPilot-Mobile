@@ -1125,6 +1125,13 @@ export interface OutreachStats {
   total: number;
 }
 
+export interface UpdateOutreachAttempt {
+  draftSubject?: string;
+  draftContent?: string;
+  counterRate?: number;
+  counterRpm?: number;
+}
+
 export interface OutreachQueueResponse {
   items: OutreachAttempt[];
   stats: OutreachStats;

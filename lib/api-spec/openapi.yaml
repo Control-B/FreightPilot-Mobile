@@ -1258,6 +1258,31 @@ paths:
                 items:
                   $ref: "#/components/schemas/OutreachAttempt"
 
+  /outreach/attempts/{id}:
+    patch:
+      operationId: updateOutreachAttempt
+      tags: [outreach]
+      summary: Edit a draft attempt (counter rate, email body)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateOutreachAttempt"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OutreachAttempt"
+
   /outreach/attempts/{id}/send:
     post:
       operationId: sendOutreachAttempt
@@ -2768,6 +2793,18 @@ components:
           type: integer
         total:
           type: integer
+
+    UpdateOutreachAttempt:
+      type: object
+      properties:
+        draftSubject:
+          type: string
+        draftContent:
+          type: string
+        counterRate:
+          type: number
+        counterRpm:
+          type: number
 
     OutreachQueueResponse:
       type: object
